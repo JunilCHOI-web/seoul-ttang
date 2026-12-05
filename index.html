@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>서울 아파트 땅따먹기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Gothic+A1:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 송년회 게임판 — 크게, 또렷하게, 프로젝터에서 멀리서도 읽힘
+   IDEA: 분양 홍보 전단 위에 깔린 서울 지도 보드게임판
+   PICTURE: 25개 자치구 지도가 곧 게임판, 산 집은 조 색으로 칠해짐
+   COLOUR+TYPE: 흰 종이, 먹색, 분양전단 빨강 한 가지 + 조별 8색 / Black Han Sans + Gothic A1
+   LAYOUT: 왼쪽 큰 지도와 선택 패널, 오른쪽 차례·순위표·기록 */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141416);--paper:light-dark(#f4f4f2,#1d1d20);--ink:light-dark(#17171a,#f1f1f3);--mute:light-dark(#66666e,#a3a3ab);
+--line:light-dark(#d9d9dc,#34343a);--red:light-dark(#d9381e,#ff6a4d);
+--tA:light-dark(#ffcfc2,#6b2d22);--tB:light-dark(#ffece6,#3d2a26);--tC:light-dark(#ffffff,#232327);--tH:light-dark(#e6e6ea,#2c2c31)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.big{font-family:"Black Han Sans","Gothic A1",sans-serif;font-weight:400;margin:0;line-height:1.05}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:16px max(3vw,16px);border-bottom:3px solid var(--ink)}
+h1{font-size:clamp(28px,3.4vw,44px)}h1 span{color:var(--red)}
+.sub{color:var(--mute);font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:8px}
+button{font:600 15px "Gothic A1",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:2px solid var(--ink);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{background:var(--paper)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+button.pri{background:var(--ink);color:var(--bg)}button.warn{border-color:var(--red);color:var(--red)}
+button:disabled{opacity:.4;cursor:not-allowed}
+main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;padding:20px max(3vw,16px) 40px;max-width:1600px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.map{background:var(--paper);border-radius:16px;padding:10px}
+.map svg{width:100%;height:auto;max-height:calc(100vh - 150px);display:block}
+.gu{stroke:var(--bg);stroke-width:3;cursor:pointer;transition:fill .35s}
+.gu:hover{filter:brightness(.93)}.gu.sel{filter:brightness(.97)}
+.self{fill:var(--red);opacity:.12;pointer-events:none;animation:selfill 1.4s ease-in-out infinite}
+.selo{fill:none;stroke:var(--red);stroke-width:9;stroke-linejoin:round;pointer-events:none;animation:selpulse 1.4s ease-in-out infinite}
+.seli{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;pointer-events:none;opacity:.9}
+@keyframes selpulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.3}}@keyframes selfill{0%,100%{opacity:.18}50%{opacity:.04}}
+.gu.flash{fill:var(--red)!important}
+.lbl{font:800 17px "Gothic A1",sans-serif;text-anchor:middle;pointer-events:none;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}.lbl.own{stroke:rgb(0 0 0/.35);stroke-width:3px}
+.lbl.own{fill:#fff}.lbl .p{font-weight:600;font-size:15px}.star{fill:var(--red);font-size:22px}
+.hid rect{stroke:#fff;stroke-width:2}.hid text{font:800 16px "Gothic A1",sans-serif;text-anchor:middle;pointer-events:none}.hid{pointer-events:none}
+.hostc{border-color:var(--red)}.hostc li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.hostc ul{list-style:none;margin:0;padding:0}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;color:var(--mute);padding:8px 6px 2px}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:4px;border:1px solid var(--line);vertical-align:-2px;margin-right:6px}
+.card{border:2px solid var(--ink);border-radius:16px;padding:18px;margin-top:16px}
+.side>.card:first-child{margin-top:0}
+.card h2{font-size:26px;margin-bottom:10px}
+.turn{background:var(--ink);color:var(--bg);border:0}
+.turn .big{font-size:clamp(34px,4vw,48px)}
+.turn .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.turn button{border-color:var(--bg);background:transparent;color:var(--bg)}
+.chip{display:inline-block;width:14px;height:14px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.rank{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.rank:first-of-type{border-top:0}
+.rank .n{font:400 26px "Black Han Sans";color:var(--mute)}.rank.top .n{color:var(--red)}
+.rank .nm{font-weight:800;font-size:18px}.rank .sc{font:400 30px "Black Han Sans";text-align:right;white-space:nowrap}
+.rank .sc.neg{color:var(--red)}.rank .det.seiz{color:var(--red);font-weight:600;margin-top:-2px}
+.bar{grid-column:2/4;height:10px;background:var(--paper);border-radius:6px;overflow:hidden}
+.bar b{display:block;height:100%;border-radius:6px;transition:width .5s}
+.rank .det{grid-column:2/4;font-size:13px;color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:20px;background:var(--red);color:#fff;margin-left:6px;vertical-align:2px}
+.sel-panel .price{font-size:44px;color:var(--red)}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.btns .tb{color:#fff;border:0}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.selhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}.selhead p{margin:0}.pr{font:400 28px "Black Han Sans";color:var(--red)}
+.quiz{background:var(--paper);border-radius:14px;padding:16px;margin-top:12px}
+.qt{font-size:13px;font-weight:800;color:var(--red)}.qq{font-size:clamp(20px,2vw,26px);font-weight:800;line-height:1.35;margin:6px 0}
+.qo{margin:6px 0;padding-left:26px;font-size:19px}.qo li{margin:2px 0}
+.qa{font:400 clamp(24px,2.6vw,32px) "Black Han Sans";color:var(--red);min-height:0}.qa.on{margin:8px 0}
+.ql{margin-top:16px;border-top:1px solid var(--line);padding-top:10px}.ql summary{font-weight:800;cursor:pointer;min-height:44px;display:flex;align-items:center}
+.ql h3{font-size:18px;margin:14px 0 4px}.qi{font-weight:400;align-items:flex-start;margin:6px 0}.qi em{font-style:normal;font-size:12px;font-weight:800;color:var(--red)}
+.log{max-height:280px;overflow:auto;font-size:14px;margin:0;padding:0;list-style:none}.log li{margin:0;padding:5px 0;border-top:1px solid var(--line)}.log li:first-child{border:0}
+label{display:block;font-weight:600;font-size:14px;margin:12px 0 4px}
+input,select{font:16px "Gothic A1",sans-serif;min-height:44px;padding:0 10px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:100%}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.chk{display:flex;gap:8px;align-items:center;font-weight:400}.chk input{width:22px;min-height:22px}
+.ov{position:fixed;inset:0;overflow:hidden;background:rgb(0 0 0/.55);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}
+.ov.on{display:flex}
+.modal{background:var(--bg);border-radius:20px;padding:28px;max-width:520px;width:100%;border:4px solid var(--ink)}
+.modal .kind{font-weight:800;font-size:15px}.modal h2{font-size:clamp(36px,6vw,54px);margin:6px 0 10px}
+.modal.trap{border-color:var(--red)}.modal.trap .kind{color:var(--red)}
+.modal ul{padding-left:20px;font-size:18px}
+.modal.win{border-width:6px;text-align:center;position:relative;z-index:2}.modal.win .kind{color:var(--mute)}
+.lead{font-size:20px;margin:0 0 14px}
+.money{display:flex;flex-direction:column;align-items:center;padding:14px;border-radius:14px;background:var(--paper);margin-top:10px}
+.money span{font-size:14px;color:var(--mute);font-weight:600}.money b{font:400 clamp(48px,9vw,72px)/1 "Black Han Sans";color:var(--red)}
+.money.sm b{font-size:36px;color:var(--ink)}.money em{font-style:normal;font-size:14px;color:var(--mute)}
+.warnline{color:var(--red);font-weight:800}.modal.win .btns{justify-content:center}
+.cf{position:fixed;top:-12px;width:10px;height:16px;border-radius:2px;z-index:1;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{top:105vh;transform:rotate(720deg) translateX(40px)}}
+body.host header{border-bottom-color:var(--red)}
+body.host h1::after{content:"진행자";font:800 14px "Gothic A1";background:var(--red);color:#fff;border-radius:20px;padding:4px 10px;margin-left:12px;vertical-align:8px}
+.sync{font-size:13px;font-weight:700;color:var(--mute);align-self:center;padding:0 6px}.sync::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#adb5bd;margin-right:6px}.sync.on{color:#2b8a3e}.sync.on::before{background:#2b8a3e}
+button.ghost{border-color:var(--line);color:var(--mute);min-height:36px;font-size:13px}
+.undo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--paper);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:14px}.undo span{flex:1 1 180px}.undo button{min-height:38px;font-size:14px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:20}#toast.on{opacity:1;transform:translate(-50%,0)}
+.popc{border-color:var(--red)}
+.tutc{border-color:#1c7ed6}
+.tutov{position:fixed;inset:0;z-index:15;background:var(--bg);display:none;align-items:center;justify-content:center;padding:3vh 4vw;overflow:auto}.tutov.on{display:flex}
+.tutbox{width:100%;max-width:1200px;text-align:center}
+.tuthead{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:var(--mute);margin-bottom:2vh}.dots{display:flex;gap:8px}.dots i{width:12px;height:12px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--red);transform:scale(1.3)}.dots i.done{background:var(--ink)}
+.tutbox h2{font-size:clamp(34px,4.6vw,68px);margin:2.5vh 0 1.2vh}.tutbox p{font-size:clamp(18px,1.8vw,28px);max-width:1100px;margin:0 auto;line-height:1.6;word-break:keep-all}.tutbox .tutnote{font-size:clamp(15px,1.3vw,20px);color:var(--mute);margin-top:1.4vh}
+.tutbtn{justify-content:center;margin-top:3vh}.tutbtn button{min-height:58px;font-size:20px;padding:0 34px}
+.tutart{height:clamp(240px,42vh,480px);display:flex;align-items:center;justify-content:center}
+.mini{height:100%;width:auto;max-width:100%}.mini path{fill:var(--tH);stroke:var(--bg);stroke-width:3}
+.mini .mf{animation:mfill 9s ease-in-out infinite}@keyframes mfill{0%,4%{fill:var(--tH)}9%,86%{fill:var(--c)}94%,100%{fill:var(--tH)}}
+.mini .mp.on{fill:#ffb3a5;stroke:var(--red);stroke-width:10;animation:mp 1.2s ease-in-out infinite}@keyframes mp{50%{stroke-opacity:.25;fill:#ffe3dc}}
+.artrow{display:flex;align-items:center;gap:4vw;height:100%}.turnchip{font:400 clamp(28px,3vw,44px) "Black Han Sans";background:var(--ink);color:var(--bg);padding:14px 26px;border-radius:16px;animation:bob 1.6s ease-in-out infinite}.turnchip .chip{width:24px;height:24px}
+@keyframes bob{50%{transform:translateY(-10px)}}
+.tq{width:min(760px,90%);background:var(--paper);border-radius:20px;padding:28px 34px;text-align:left}.tqt{display:flex;gap:8px}.tqt span{font-weight:800;font-size:15px;padding:4px 12px;border-radius:20px;background:var(--bg)}.tqt span:nth-child(1){animation:hl 3s infinite}.tqt span:nth-child(2){animation:hl 3s 1s infinite}.tqt span:nth-child(3){animation:hl 3s 2s infinite}
+@keyframes hl{0%,30%{background:var(--red);color:#fff}34%,100%{background:var(--bg);color:inherit}}
+.tqq{font-size:clamp(30px,3.4vw,52px);font-weight:800;margin:18px 0}.tbar{height:22px;background:var(--bg);border-radius:12px;overflow:hidden}.tbar i{display:block;height:100%;animation:tb linear infinite;background:#2b8a3e}
+@keyframes tb{0%{width:100%;background:#2b8a3e}60%{background:#2b8a3e}61%{background:var(--red)}100%{width:0;background:var(--red)}}
+.tqs{font:400 32px "Black Han Sans";color:var(--red);margin-top:10px}
+.tpass{position:relative;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2vw;width:min(980px,92%)}
+.tp{background:var(--c);color:#fff;border-radius:18px;height:clamp(120px,18vh,200px);display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}.tp b{font:400 clamp(28px,3vw,46px) "Black Han Sans"}
+.tp .x{font:400 clamp(22px,2.4vw,36px) "Black Han Sans";opacity:0;animation:xs 6s infinite}.x0{animation-delay:0s!important}.x1{animation-delay:1.5s!important}.x2{animation-delay:3s!important;background:#fff;color:var(--ink);padding:2px 14px;border-radius:12px}
+@keyframes xs{0%,12%{opacity:0;transform:scale(.4)}18%,90%{opacity:1;transform:scale(1)}100%{opacity:0}}
+.tok{position:absolute;bottom:-34px;left:0;width:calc((100% - 6vw)/4);height:14px;border-radius:8px;background:var(--ink);animation:tok 6s infinite}
+@keyframes tok{0%,18%{transform:translateX(0)}25%,43%{transform:translateX(calc(100% + 2vw))}50%,92%{transform:translateX(calc(200% + 4vw))}100%{transform:translateX(0)}}
+.tflip{display:flex;gap:3vw;justify-content:center;perspective:1200px}.fc{position:relative;width:clamp(150px,15vw,240px);height:clamp(190px,30vh,300px);transform-style:preserve-3d;animation:flip .8s ease forwards}
+@keyframes flip{to{transform:rotateY(180deg)}}
+.ff,.fb{position:absolute;inset:0;border-radius:18px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.ff{background:var(--tH);font:400 clamp(60px,7vw,110px) "Black Han Sans";color:var(--mute);border:3px dashed var(--line)}
+.fb{transform:rotateY(180deg)}.fb small{font-weight:800;font-size:clamp(14px,1.3vw,20px)}.fb b{font:400 clamp(40px,4.4vw,70px) "Black Han Sans"}.fb em{font-style:normal;font-weight:800;font-size:clamp(15px,1.4vw,22px)}
+.fb.tA{background:var(--tA)}.fb.tB{background:var(--tB)}.fb.tC{background:var(--paper);border:2px solid var(--line)}.fb.tA b{color:var(--red)}
+.fb.ct{background:var(--red);color:#fff}.fb.cb{background:#f2b705;color:#17171a}.fb .cn{font-size:clamp(26px,2.6vw,40px)}
+.tsc{display:flex;flex-direction:column;align-items:center;gap:4vh}.eq{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:1.4vw}.eq span{opacity:0;animation:fin .5s forwards}
+.eq .e1,.eq .e2,.eq .e3,.eq .e4{background:var(--paper);border-radius:16px;padding:14px 22px;font-weight:800;font-size:clamp(15px,1.4vw,22px);display:flex;flex-direction:column;align-items:center}.eq b{font:400 clamp(30px,3.4vw,54px) "Black Han Sans"}
+.eq .e2 b{color:var(--red)}.eq .e3 b{color:#2b8a3e}.eq .e4{background:var(--ink);color:var(--bg)}.eq .op{font:400 clamp(30px,3vw,50px) "Black Han Sans"}
+.eq span:nth-child(1){animation-delay:.2s}.eq span:nth-child(2){animation-delay:.7s}.eq span:nth-child(3){animation-delay:.9s}.eq span:nth-child(4){animation-delay:1.4s}.eq span:nth-child(5){animation-delay:1.6s}.eq span:nth-child(6){animation-delay:2.1s}.eq span:nth-child(7){animation-delay:2.3s}
+@keyframes fin{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.crown{font:400 clamp(30px,3.6vw,56px) "Black Han Sans";color:var(--red);opacity:0;animation:fin .6s 2.9s forwards}
+.deckc h2 small{font:700 15px "Gothic A1";color:var(--mute);margin-left:8px;vertical-align:4px}.deckc ul{list-style:none;margin:0;padding:0}.deckc li{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;padding:8px 0;border-top:1px solid var(--line)}.deckc li:first-child{border:0}
+.deckc li em{font-style:normal;font-size:13px;color:var(--mute);margin-left:auto}.fh{font:400 20px "Black Han Sans";margin:16px 0 4px;padding-top:12px;border-top:2px solid var(--ink)}.fh small{font:700 14px "Gothic A1";color:var(--mute);margin-left:6px}.fr{flex-basis:100%;font-size:13px;color:var(--red);font-weight:600}
+.dk{font-size:12px;font-weight:800;border-radius:20px;padding:2px 9px}.dk.t{background:var(--red);color:#fff}.dk.b{background:#f2b705;color:#17171a}
+body.screen .deckc li b{font-size:19px}.popbtn{justify-content:center;margin-top:18px}.info{text-align:left;background:var(--paper);border-left:6px solid var(--red);border-radius:12px;padding:14px 18px;margin-top:14px}.info h3{font:800 18px "Gothic A1";margin:4px 0 6px}.info p{margin:0;font-size:18px;line-height:1.55}.modal{max-height:94vh;overflow:auto}.popbtn button{min-height:52px;font-size:18px;padding:0 32px}
+.timer{display:flex;align-items:center;gap:12px;margin-bottom:10px}.timer b{font:400 clamp(30px,3vw,44px)/1 "Black Han Sans";min-width:2.6em}.timer span{flex:1;height:14px;background:var(--bg);border-radius:8px;overflow:hidden}.timer i{display:block;height:100%;background:#2b8a3e;border-radius:8px;transition:width .1s linear}
+.timer.hot b{color:var(--red)}.timer.hot i{background:var(--red)}.timer.over b{color:var(--red)}.timer.over{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+body.screen .timer b{font-size:clamp(48px,5vw,80px)}body.screen .timer span{height:22px}
+.quiz.pre{outline:2px dashed var(--line)}.prenote{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--mute)}button.go{min-height:52px;font-size:18px;padding:0 22px}
+.quiz.wait{text-align:center;padding:28px 16px}.quiz.wait .qq{color:var(--mute)}.popc p{margin:0}
+.hosta{font-size:22px!important}.hosta small{font:600 13px "Gothic A1";color:var(--mute)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}.kpis div{background:var(--paper);border-radius:10px;padding:8px 10px}.kpis b{display:block;font:400 26px "Black Han Sans"}.kpis span{font-size:12px;color:var(--mute)}
+.prog{width:100%;border-collapse:collapse;font-size:14px}.prog th,.prog td{padding:6px 4px;border-top:1px solid var(--line);text-align:left}.prog .r{text-align:right}.prog td.warn{color:var(--red);font-weight:800}
+.order{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px;color:var(--mute);margin:12px 0 0}.order span{color:#fff;font-weight:700;border-radius:20px;padding:3px 10px}
+.rules{margin:0;padding-left:20px}.rules li{margin:6px 0}
+body.screen main{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+body.screen .qq{font-size:clamp(26px,2.5vw,42px)}body.screen .qo{font-size:clamp(20px,1.8vw,28px)}body.screen .qa{font-size:clamp(30px,3vw,48px)}
+body.screen .rank .sc{font-size:36px}body.screen .rank .nm{font-size:21px}body.screen .rules{font-size:19px}
+#pick .modal{text-align:left}#pick h2{font-size:clamp(28px,4vw,40px)}#pick .opt{display:grid;gap:10px;margin-top:16px}#pick .opt button{min-height:64px;font-size:18px;text-align:left;padding:10px 18px}#pick .opt small{display:block;font-weight:400;font-size:14px;color:var(--mute)}#pick ol{padding-left:20px;font-size:15px}
+@media(prefers-reduced-motion:reduce){.gu,.bar b{transition:none}.tutov *{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}.selo,.self{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>서울 아파트 <span>땅따먹기</span></h1><div class="sub" id="sub"></div></div>
+  <div class="tools" id="tools"></div>
+</header>
+<main>
+  <section>
+    <div class="map"><svg id="map" viewBox="0 0 1000 823" role="img" aria-label="서울 25개 자치구 게임판"></svg>
+      <div class="legend" id="legend"></div>
+    </div>
+  </section>
+  <aside class="side" id="side"></aside>
+</main>
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<div class="tutov" id="tut"></div>
+<div class="ov" id="pick"><div class="modal"><div class="kind">화면 정하기</div><h2>이 창은 어디에 쓸까요?</h2>
+<ol><li>노트북에서 이 페이지를 연 창 → <b>진행자 화면</b></li><li>같은 브라우저로 이 페이지를 <b>새 창에 한 번 더</b> 열어 큰 모니터로 옮긴 뒤 → <b>관객 화면</b></li><li>두 창은 자동으로 연결돼요. 진행은 진행자 화면에서만 해요.</li></ol>
+<div class="opt"><button class="pri" id="pkHost">진행자 화면 (노트북)<small>업무지구·카드·정답이 모두 보이고 게임을 조작해요</small></button><button id="pkScreen">관객 화면 (큰 모니터)<small>지도·문제·순위·축하 팝업만 보여요</small></button></div></div></div>
+<script>
+{
+const GEO={"강동구": {"d": "M832.1,425.3L840.7,426.2L847.1,418.2L854.0,413.5L881.7,400.8L913.7,390.9L927.5,384.9L955.5,367.4L964.0,368.2L977.6,367.2L984.8,363.8L981.0,374.1L982.7,383.2L986.9,389.8L989.9,398.6L991.1,409.2L996.8,423.4L995.4,447.8L999.6,451.3L998.5,462.1L1000.0,470.3L995.7,470.8L989.8,466.5L981.5,470.8L973.7,469.7L959.1,473.7L951.9,471.4L928.9,504.7L928.2,518.7L919.0,529.9L914.9,540.6L910.3,540.9L907.8,548.6L907.5,556.0L904.1,554.6L846.6,522.5L849.6,515.7L856.3,491.0L845.1,483.8L823.7,476.1L829.7,463.8L834.1,446.4L834.1,430.5L832.1,425.3Z", "cx": 913.0, "cy": 453.8}, "송파구": {"d": "M721.9,531.5L736.0,535.7L747.3,536.1L763.3,533.5L782.3,526.4L797.9,523.8L807.4,504.6L823.7,476.1L845.1,483.8L856.3,491.0L849.6,515.7L846.6,522.5L904.1,554.6L907.5,556.0L907.4,560.2L902.5,564.0L899.2,570.0L896.4,581.3L899.2,590.7L909.0,596.6L914.8,597.3L920.7,593.6L924.9,597.7L941.3,602.1L947.6,606.4L944.0,616.7L944.4,623.9L940.2,635.5L936.6,640.5L924.7,644.4L918.9,666.7L918.9,672.2L911.9,677.7L901.4,678.0L894.1,687.3L882.6,682.7L874.2,681.4L874.9,692.4L885.5,699.8L878.9,703.9L869.5,703.9L861.0,699.0L861.1,706.6L854.1,712.1L854.2,706.0L850.0,696.5L828.8,660.1L830.2,656.8L822.5,641.8L814.4,633.1L806.2,626.7L793.1,619.7L749.2,605.2L739.6,602.9L728.7,592.0L722.4,546.9L720.8,544.1L721.9,531.5Z", "cx": 838.5, "cy": 592.6}, "강남구": {"d": "M697.1,519.4L721.9,531.5L720.8,544.1L722.4,546.9L728.7,592.0L739.6,602.9L749.2,605.2L793.1,619.7L806.2,626.7L814.4,633.1L822.5,641.8L830.2,656.8L828.8,660.1L850.0,696.5L854.2,706.0L854.1,712.1L842.6,721.2L840.9,732.0L832.5,727.7L829.6,723.1L815.9,720.1L809.2,728.9L796.6,731.4L792.1,723.5L789.0,716.7L772.9,702.7L763.8,689.0L763.3,681.0L748.7,683.2L738.5,689.0L735.5,683.2L729.7,682.1L727.4,685.9L711.3,689.1L709.1,700.8L697.5,702.4L690.5,701.4L669.5,675.7L660.7,650.7L643.4,653.7L637.4,638.7L611.0,568.7L605.6,545.3L602.7,538.2L590.2,523.2L611.9,501.3L621.3,493.7L633.2,490.0L671.7,509.2L674.0,504.0L679.1,509.0L697.1,519.4Z", "cx": 707.2, "cy": 618.7}, "서초구": {"d": "M590.2,523.2L602.7,538.2L605.6,545.3L611.0,568.7L637.4,638.7L643.4,653.7L660.7,650.7L669.5,675.7L690.5,701.4L697.5,702.4L709.1,700.8L711.3,689.1L727.4,685.9L729.7,682.1L735.5,683.2L738.5,689.0L748.7,683.2L763.3,681.0L763.8,689.0L772.9,702.7L789.0,716.7L792.1,723.5L788.0,731.4L789.2,738.2L785.7,739.4L783.2,746.7L778.9,749.4L773.1,760.4L773.0,770.7L762.9,776.0L758.6,784.5L740.5,780.8L733.1,782.7L733.9,788.1L740.1,791.7L738.6,796.8L732.8,800.1L730.6,811.6L732.2,815.3L721.4,817.8L718.8,821.2L707.8,817.9L700.2,817.8L686.5,822.6L681.0,817.3L675.4,815.7L672.7,807.7L657.0,792.6L647.6,790.6L646.5,784.5L653.2,773.8L651.5,768.8L652.2,759.8L648.3,753.2L650.4,744.0L649.6,737.9L645.2,733.2L642.2,723.3L644.9,716.2L636.6,710.4L624.2,732.3L610.9,739.3L600.5,741.7L588.3,741.7L583.4,735.7L576.8,721.2L574.5,719.9L570.0,705.9L557.0,705.6L553.0,707.5L555.2,715.9L554.3,721.2L545.6,723.5L534.7,733.4L531.9,726.5L533.6,711.1L530.5,704.1L524.9,698.4L520.1,689.3L517.8,677.5L521.0,618.1L526.2,607.2L516.8,600.3L514.8,595.1L514.4,570.6L520.0,566.4L531.7,565.9L536.5,568.8L557.1,556.8L570.8,547.7L576.4,542.1L581.3,532.3L590.2,523.2Z", "cx": 616.3, "cy": 678.6}, "관악구": {"d": "M517.8,677.5L520.1,689.3L524.9,698.4L530.5,704.1L533.6,711.1L531.9,726.5L534.7,733.4L520.6,737.6L516.1,748.8L505.1,756.5L499.7,765.2L492.6,765.4L476.8,771.2L476.0,781.5L473.7,784.9L464.8,785.8L462.5,789.4L449.9,789.4L431.1,795.4L424.0,795.4L417.1,800.2L414.3,795.8L414.8,787.1L407.9,778.3L397.0,770.9L396.9,763.5L391.6,757.3L378.3,744.6L376.5,737.6L363.0,734.5L357.9,734.7L357.1,723.2L353.6,715.8L355.7,711.8L350.7,708.0L342.5,689.7L348.5,686.7L351.4,676.6L345.5,672.9L346.1,664.6L324.5,669.5L321.6,666.4L330.6,652.4L337.1,652.4L354.5,645.8L363.7,639.1L380.9,637.4L386.4,624.9L389.1,622.3L397.8,627.5L405.5,628.1L409.7,630.8L422.4,630.7L435.5,625.1L446.8,630.2L451.6,634.3L458.4,632.6L469.1,627.1L468.2,634.8L471.8,645.7L469.5,657.0L491.3,681.4L506.7,677.8L517.8,677.5Z", "cx": 432.2, "cy": 705.6}, "동작구": {"d": "M514.4,570.6L514.8,595.1L516.8,600.3L526.2,607.2L521.0,618.1L517.8,677.5L506.7,677.8L491.3,681.4L469.5,657.0L471.8,645.7L468.2,634.8L469.1,627.1L458.4,632.6L451.6,634.3L446.8,630.2L435.5,625.1L422.4,630.7L409.7,630.8L405.5,628.1L397.8,627.5L389.1,622.3L386.4,624.9L380.9,637.4L363.7,639.1L354.5,645.8L337.1,652.4L330.6,652.4L352.8,618.1L369.9,614.1L373.4,600.9L383.6,569.0L387.6,568.0L385.0,558.6L400.4,560.0L423.2,554.6L443.3,546.8L450.5,554.3L460.0,561.0L477.3,568.6L514.4,570.6Z", "cx": 449.4, "cy": 606.4}, "영등포구": {"d": "M298.4,455.9L324.6,474.1L337.7,480.5L392.7,495.7L405.8,497.9L427.0,518.5L434.5,525.6L437.4,536.1L443.3,546.8L423.2,554.6L400.4,560.0L385.0,558.6L387.6,568.0L383.6,569.0L373.4,600.9L369.9,614.1L352.8,618.1L330.6,652.4L324.1,650.5L314.5,640.2L307.8,617.1L307.1,597.7L308.2,584.6L300.0,572.3L273.8,556.6L274.6,540.2L276.3,531.1L279.2,527.8L291.7,520.8L295.3,514.5L299.0,515.6L302.6,507.2L302.1,499.1L292.5,476.3L289.8,475.7L287.7,467.6L298.4,455.9Z", "cx": 346.7, "cy": 545.4}, "금천구": {"d": "M321.6,666.4L324.5,669.5L346.1,664.6L345.5,672.9L351.4,676.6L348.5,686.7L342.5,689.7L350.7,708.0L355.7,711.8L353.6,715.8L357.1,723.2L357.9,734.7L363.0,734.5L376.5,737.6L378.3,744.6L391.6,757.3L378.9,768.2L373.3,775.6L370.4,784.2L365.8,788.4L357.1,788.0L350.0,795.4L343.7,806.7L329.5,805.8L329.3,800.3L321.4,793.7L319.8,790.2L320.4,778.7L318.6,774.0L312.3,770.8L313.4,763.0L308.7,750.0L305.2,752.1L297.7,749.6L296.7,742.3L289.9,738.7L289.8,729.5L295.7,720.3L274.8,689.2L267.1,674.8L259.4,653.4L262.5,651.2L271.9,647.6L276.6,649.5L289.2,659.8L296.7,668.6L310.4,672.0L320.3,670.6L321.6,666.4Z", "cx": 326.3, "cy": 726.1}, "구로구": {"d": "M143.1,582.2L153.5,582.4L160.6,591.5L170.9,599.8L180.9,595.1L179.5,590.5L190.9,590.1L191.9,583.0L200.3,580.6L203.6,576.7L210.3,575.3L216.7,579.3L222.8,577.2L227.5,587.0L233.1,587.0L234.8,591.3L241.3,590.4L248.8,592.6L256.5,590.9L259.5,581.5L271.4,564.1L273.8,556.6L300.0,572.3L308.2,584.6L307.1,597.7L307.8,617.1L314.5,640.2L324.1,650.5L330.6,652.4L321.6,666.4L320.3,670.6L310.4,672.0L296.7,668.6L289.2,659.8L276.6,649.5L271.9,647.6L262.5,651.2L268.3,643.5L265.5,640.2L258.1,642.3L258.1,637.2L245.8,625.9L238.8,633.4L230.2,637.8L221.8,649.7L215.5,651.8L212.3,658.8L207.9,662.5L196.3,661.2L193.7,664.6L192.7,684.7L178.1,680.4L168.6,681.6L159.8,674.8L153.8,678.8L142.4,678.2L136.7,680.3L131.0,673.5L131.6,662.3L130.0,654.9L131.6,650.0L140.0,644.0L138.2,637.4L126.5,632.5L118.3,627.5L114.2,618.7L115.1,613.1L121.2,614.5L128.6,610.9L131.5,603.2L135.4,600.9L138.7,589.6L137.9,583.7L143.1,582.2Z", "cx": 218.3, "cy": 619.8}, "강서구": {"d": "M221.9,382.1L221.1,392.9L223.4,397.2L242.3,408.5L270.0,432.6L298.4,455.9L287.7,467.6L289.8,475.7L287.4,475.7L276.8,462.8L260.7,465.7L252.8,463.5L237.5,452.2L232.4,472.9L236.2,483.6L235.4,496.7L236.8,517.3L200.7,523.0L180.6,527.1L166.2,497.2L167.7,493.4L163.0,481.0L156.6,481.3L155.1,473.7L151.0,470.2L147.9,480.8L136.8,484.5L118.9,484.6L108.6,481.7L106.2,477.1L91.8,477.8L83.3,485.2L81.0,493.1L71.4,499.1L68.9,488.2L71.5,482.2L64.2,481.1L64.2,475.0L56.8,473.1L52.1,467.5L35.8,467.7L25.2,459.7L14.9,460.3L6.6,446.4L0.0,439.5L8.9,439.0L10.6,434.9L28.2,420.2L28.4,413.7L23.2,404.1L30.7,405.0L37.1,401.6L42.3,395.3L40.6,390.5L42.9,384.9L59.1,373.4L67.9,374.1L67.5,364.8L69.0,356.9L74.1,356.4L81.0,341.2L85.8,338.8L82.0,332.2L82.4,327.0L78.1,318.4L76.7,310.2L80.0,302.4L83.6,301.6L85.3,293.3L88.3,291.6L97.0,294.5L122.2,322.7L132.7,333.3L148.0,340.8L205.6,379.2L221.9,382.1Z", "cx": 143.5, "cy": 422.8}, "양천구": {"d": "M136.8,484.5L147.9,480.8L151.0,470.2L155.1,473.7L156.6,481.3L163.0,481.0L167.7,493.4L166.2,497.2L180.6,527.1L200.7,523.0L236.8,517.3L235.4,496.7L236.2,483.6L232.4,472.9L237.5,452.2L252.8,463.5L260.7,465.7L276.8,462.8L287.4,475.7L289.8,475.7L292.5,476.3L302.1,499.1L302.6,507.2L299.0,515.6L295.3,514.5L291.7,520.8L279.2,527.8L276.3,531.1L274.6,540.2L273.8,556.6L271.4,564.1L259.5,581.5L256.5,590.9L248.8,592.6L241.3,590.4L234.8,591.3L233.1,587.0L227.5,587.0L222.8,577.2L216.7,579.3L210.3,575.3L203.6,576.7L200.3,580.6L191.9,583.0L190.9,590.1L179.5,590.5L180.9,595.1L170.9,599.8L160.6,591.5L153.5,582.4L143.1,582.2L141.2,575.1L142.6,567.3L139.3,558.4L144.9,547.7L144.2,538.3L151.9,526.6L149.1,517.9L145.0,517.1L136.0,502.3L136.8,484.5Z", "cx": 220.4, "cy": 540.0}, "마포구": {"d": "M330.3,375.3L326.7,379.6L334.3,385.9L370.2,406.0L384.2,410.3L390.4,416.2L386.7,423.2L386.5,429.8L411.0,441.0L421.0,437.0L459.2,433.9L463.2,436.3L469.8,429.7L473.7,437.0L470.3,440.3L472.0,451.9L475.7,457.3L470.8,460.5L466.8,467.5L462.7,470.1L459.5,481.2L445.5,497.7L430.6,501.8L427.0,518.5L405.8,497.9L392.7,495.7L337.7,480.5L324.6,474.1L298.4,455.9L270.0,432.6L242.3,408.5L223.4,397.2L221.1,392.9L221.9,382.1L222.1,379.2L231.4,378.4L235.6,376.1L240.6,379.6L246.3,373.8L252.9,372.7L265.2,367.2L268.1,358.5L267.1,353.5L272.6,346.1L275.7,336.9L280.4,333.0L297.5,351.4L306.7,359.3L311.6,361.5L318.4,371.1L326.8,378.3L330.3,375.3Z", "cx": 346.8, "cy": 431.6}, "서대문구": {"d": "M443.3,281.9L448.8,285.7L450.8,291.7L448.9,304.4L452.1,310.0L459.4,310.9L457.5,320.3L462.3,331.3L462.4,335.8L458.4,351.8L465.5,358.4L456.2,363.8L450.9,369.3L482.1,408.4L489.2,420.2L482.7,422.3L474.9,428.3L469.8,429.7L463.2,436.3L459.2,433.9L421.0,437.0L411.0,441.0L386.5,429.8L386.7,423.2L390.4,416.2L384.2,410.3L370.2,406.0L334.3,385.9L326.7,379.6L330.3,375.3L352.8,347.8L361.5,349.2L360.7,356.5L376.3,353.8L379.9,344.2L385.2,344.3L390.1,340.7L389.5,334.4L392.0,327.5L403.3,316.5L420.1,309.7L422.0,296.2L424.2,291.1L430.2,291.1L435.4,282.0L443.3,281.9Z", "cx": 415.1, "cy": 374.5}, "은평구": {"d": "M494.4,208.3L488.4,214.5L465.2,219.8L458.5,229.2L447.5,230.8L446.7,240.6L444.1,248.7L440.8,252.2L443.3,257.0L444.7,269.3L441.8,279.1L443.3,281.9L435.4,282.0L430.2,291.1L424.2,291.1L422.0,296.2L420.1,309.7L403.3,316.5L392.0,327.5L389.5,334.4L390.1,340.7L385.2,344.3L379.9,344.2L376.3,353.8L360.7,356.5L361.5,349.2L352.8,347.8L330.3,375.3L326.8,378.3L318.4,371.1L311.6,361.5L306.7,359.3L297.5,351.4L280.4,333.0L287.1,324.4L292.4,324.4L288.1,332.5L292.4,340.0L302.3,340.5L306.7,338.3L315.6,340.0L322.5,336.2L320.4,327.8L327.3,320.5L325.5,313.7L326.4,307.6L323.5,296.1L327.8,294.1L327.3,275.5L325.1,267.1L331.0,249.0L335.1,247.6L340.2,239.6L338.2,233.2L343.7,226.7L344.5,220.0L338.5,207.6L348.8,197.5L347.3,189.1L350.8,182.0L352.6,172.1L341.1,165.9L342.8,162.5L356.0,170.8L373.7,168.3L383.6,162.6L391.9,155.0L405.3,153.2L411.4,149.1L419.4,134.9L427.1,130.3L435.9,128.0L436.9,132.6L445.3,140.0L452.8,139.0L458.5,146.9L460.6,157.4L466.6,160.0L471.4,174.5L476.8,175.8L487.3,189.0L487.2,195.5L494.4,208.3Z", "cx": 391.5, "cy": 245.2}, "노원구": {"d": "M814.5,242.8L804.5,245.9L800.4,251.1L791.7,254.1L774.9,245.9L767.0,244.6L755.8,248.2L732.5,258.5L724.4,258.7L717.6,263.0L710.1,262.3L691.4,244.8L681.3,232.0L676.3,224.5L661.0,211.3L666.9,204.8L669.4,194.5L681.8,170.6L693.2,182.7L695.4,167.0L691.6,152.1L691.2,137.6L685.1,123.0L684.5,113.7L678.6,97.3L679.3,85.2L682.5,72.2L686.0,50.0L683.2,43.3L692.4,36.4L697.7,35.6L709.0,38.0L717.5,34.7L727.7,21.1L736.1,20.8L746.7,15.0L757.3,15.1L763.3,22.2L768.0,33.3L788.8,36.8L792.0,47.1L783.4,59.7L781.3,66.9L785.6,74.6L787.6,83.9L790.3,86.1L791.1,93.9L786.8,105.8L792.1,119.1L790.7,126.2L768.2,138.3L783.8,140.2L786.7,146.4L782.5,155.1L788.3,168.3L796.4,169.6L802.2,167.9L820.1,171.1L829.4,184.4L830.5,199.4L827.1,213.4L813.5,224.5L813.4,229.6L809.3,236.6L814.5,242.8Z", "cx": 738.2, "cy": 153.1}, "도봉구": {"d": "M683.2,43.3L686.0,50.0L682.5,72.2L679.3,85.2L678.6,97.3L684.5,113.7L685.1,123.0L691.2,137.6L691.6,152.1L695.4,167.0L693.2,182.7L681.8,170.6L669.4,194.5L666.9,204.8L661.0,211.3L653.8,203.4L650.2,194.9L644.3,191.5L639.9,180.1L627.3,169.7L620.3,162.5L610.2,157.7L599.2,157.6L593.5,153.6L591.9,148.2L595.1,127.7L598.1,119.9L599.3,104.5L606.1,94.7L601.6,86.5L595.0,78.4L590.3,66.5L582.5,65.3L581.7,50.3L583.2,42.8L581.2,37.0L583.1,20.0L590.4,9.4L596.2,9.4L599.9,0.9L608.1,0.0L614.7,5.3L621.4,5.8L629.0,2.5L631.7,7.1L632.9,15.6L636.4,25.6L639.4,29.0L647.5,27.6L661.6,18.2L664.6,23.0L670.9,27.0L678.9,22.4L683.2,43.3Z", "cx": 639.0, "cy": 96.3}, "강북구": {"d": "M581.7,50.3L582.5,65.3L590.3,66.5L595.0,78.4L601.6,86.5L606.1,94.7L599.3,104.5L598.1,119.9L595.1,127.7L591.9,148.2L593.5,153.6L599.2,157.6L610.2,157.7L620.3,162.5L627.3,169.7L639.9,180.1L644.3,191.5L650.2,194.9L653.8,203.4L661.0,211.3L676.3,224.5L681.3,232.0L673.7,237.7L666.9,249.3L657.1,258.5L649.9,267.9L634.5,278.1L634.0,268.5L625.0,267.4L615.0,271.7L607.9,264.2L597.1,258.6L587.5,256.1L582.2,249.8L579.8,242.3L580.7,233.6L561.9,227.9L553.7,217.9L547.6,215.2L545.6,209.1L541.0,209.1L527.5,198.8L525.1,195.4L528.8,184.4L521.9,174.2L525.9,167.0L522.9,155.5L516.8,148.1L513.2,140.2L513.9,135.0L526.0,126.8L533.7,113.3L544.8,109.6L546.8,100.9L547.8,87.9L545.0,71.6L542.1,66.1L547.2,63.5L556.8,53.0L570.4,49.2L581.7,50.3Z", "cx": 587.7, "cy": 179.6}, "성북구": {"d": "M502.3,211.0L507.6,204.6L517.6,201.0L525.1,195.4L527.5,198.8L541.0,209.1L545.6,209.1L547.6,215.2L553.7,217.9L561.9,227.9L580.7,233.6L579.8,242.3L582.2,249.8L587.5,256.1L597.1,258.6L607.9,264.2L615.0,271.7L625.0,267.4L634.0,268.5L634.5,278.1L649.9,267.9L657.1,258.5L666.9,249.3L673.7,237.7L681.3,232.0L691.4,244.8L710.1,262.3L717.6,263.0L724.4,258.7L732.5,258.5L733.3,285.1L730.3,277.5L725.8,277.5L726.1,284.9L718.2,289.0L710.4,290.2L703.3,302.6L699.0,301.0L686.2,305.8L682.0,302.3L675.7,316.8L667.1,316.8L658.9,320.2L655.2,332.0L648.8,336.0L631.4,358.8L617.2,371.9L614.1,369.4L605.6,370.3L601.0,360.4L597.0,359.2L583.0,364.6L578.7,359.7L578.3,350.0L576.0,345.1L567.7,338.6L564.1,328.6L551.4,329.0L548.4,332.0L541.3,331.7L529.5,328.2L523.3,324.2L518.9,318.2L517.8,308.2L525.8,307.3L532.6,302.0L528.2,284.1L530.7,273.8L530.1,261.4L520.8,255.3L516.1,237.0L512.2,231.6L512.9,217.6L506.1,218.7L502.3,211.0Z", "cx": 598.8, "cy": 293.7}, "중랑구": {"d": "M732.5,258.5L755.8,248.2L767.0,244.6L774.9,245.9L791.7,254.1L800.4,251.1L804.5,245.9L814.5,242.8L828.0,243.4L841.6,252.0L840.7,256.9L842.9,270.4L840.7,278.8L844.6,282.7L843.9,291.8L833.9,305.8L834.5,308.6L844.8,320.7L843.5,323.7L832.8,325.8L826.0,338.2L823.2,351.9L804.3,354.5L807.5,360.6L807.3,371.1L803.4,378.8L803.1,385.4L799.6,388.5L779.8,397.4L761.2,392.0L749.7,390.5L748.7,371.9L745.9,361.9L732.0,339.6L727.8,317.1L729.3,311.2L735.1,302.3L735.6,297.2L733.3,285.1L732.5,258.5Z", "cx": 784.1, "cy": 311.3}, "동대문구": {"d": "M617.2,371.9L631.4,358.8L648.8,336.0L655.2,332.0L658.9,320.2L667.1,316.8L675.7,316.8L682.0,302.3L686.2,305.8L699.0,301.0L703.3,302.6L710.4,290.2L718.2,289.0L726.1,284.9L725.8,277.5L730.3,277.5L733.3,285.1L735.6,297.2L735.1,302.3L729.3,311.2L727.8,317.1L732.0,339.6L745.9,361.9L748.7,371.9L749.7,390.5L734.2,426.1L731.0,424.5L703.9,419.5L701.0,418.1L676.5,395.0L662.7,387.0L652.5,387.4L640.1,395.1L632.9,396.3L617.7,390.9L617.2,371.9Z", "cx": 694.4, "cy": 360.3}, "광진구": {"d": "M749.7,390.5L761.2,392.0L779.8,397.4L799.6,388.5L803.1,385.4L810.8,393.3L808.9,397.2L805.6,419.1L803.6,426.2L826.2,426.8L832.1,425.3L834.1,430.5L834.1,446.4L829.7,463.8L823.7,476.1L807.4,504.6L797.9,523.8L782.3,526.4L763.3,533.5L747.3,536.1L736.0,535.7L721.9,531.5L697.1,519.4L721.6,465.0L738.0,427.9L734.2,426.1L749.7,390.5Z", "cx": 768.2, "cy": 467.4}, "성동구": {"d": "M617.7,390.9L632.9,396.3L640.1,395.1L652.5,387.4L662.7,387.0L676.5,395.0L701.0,418.1L703.9,419.5L731.0,424.5L734.2,426.1L738.0,427.9L721.6,465.0L697.1,519.4L679.1,509.0L674.0,504.0L671.7,509.2L633.2,490.0L621.3,493.7L611.9,501.3L597.2,489.9L584.5,487.8L581.8,481.0L582.4,474.6L584.8,462.3L589.7,460.9L602.0,446.2L603.5,438.4L608.8,433.7L616.5,432.7L618.5,422.8L624.6,417.2L625.7,411.2L618.3,410.7L617.7,390.9Z", "cx": 660.9, "cy": 452.4}, "용산구": {"d": "M582.4,474.6L581.8,481.0L584.5,487.8L597.2,489.9L611.9,501.3L590.2,523.2L581.3,532.3L576.4,542.1L570.8,547.7L557.1,556.8L536.5,568.8L531.7,565.9L520.0,566.4L514.4,570.6L477.3,568.6L460.0,561.0L450.5,554.3L443.3,546.8L437.4,536.1L434.5,525.6L427.0,518.5L430.6,501.8L445.5,497.7L459.5,481.2L462.7,470.1L466.8,467.5L470.8,460.5L475.7,457.3L472.0,451.9L479.9,444.0L495.3,444.7L505.7,447.0L507.3,441.4L515.3,446.1L523.0,447.3L527.0,445.1L532.7,451.9L538.6,452.1L550.7,464.7L558.3,456.6L568.3,457.6L572.0,455.3L573.4,467.9L579.2,475.1L582.4,474.6Z", "cx": 513.6, "cy": 510.1}, "중구": {"d": "M617.7,390.9L618.3,410.7L625.7,411.2L624.6,417.2L618.5,422.8L616.5,432.7L608.8,433.7L603.5,438.4L602.0,446.2L589.7,460.9L584.8,462.3L582.4,474.6L579.2,475.1L573.4,467.9L572.0,455.3L568.3,457.6L558.3,456.6L550.7,464.7L538.6,452.1L532.7,451.9L527.0,445.1L523.0,447.3L515.3,446.1L507.3,441.4L505.7,447.0L495.3,444.7L479.9,444.0L472.0,451.9L470.3,440.3L473.7,437.0L469.8,429.7L474.9,428.3L482.7,422.3L489.2,420.2L482.1,408.4L487.9,401.5L497.1,398.5L508.8,398.4L535.3,401.8L554.0,400.0L565.7,397.3L599.5,396.7L610.6,390.9L617.7,390.9Z", "cx": 552.7, "cy": 426.1}, "종로구": {"d": "M494.4,208.3L502.3,211.0L506.1,218.7L512.9,217.6L512.2,231.6L516.1,237.0L520.8,255.3L530.1,261.4L530.7,273.8L528.2,284.1L532.6,302.0L525.8,307.3L517.8,308.2L518.9,318.2L523.3,324.2L529.5,328.2L541.3,331.7L548.4,332.0L551.4,329.0L564.1,328.6L567.7,338.6L576.0,345.1L578.3,350.0L578.7,359.7L583.0,364.6L597.0,359.2L601.0,360.4L605.6,370.3L614.1,369.4L617.2,371.9L617.7,390.9L610.6,390.9L599.5,396.7L565.7,397.3L554.0,400.0L535.3,401.8L508.8,398.4L497.1,398.5L487.9,401.5L482.1,408.4L450.9,369.3L456.2,363.8L465.5,358.4L458.4,351.8L462.4,335.8L462.3,331.3L457.5,320.3L459.4,310.9L452.1,310.0L448.9,304.4L450.8,291.7L448.8,285.7L443.3,281.9L441.8,279.1L444.7,269.3L443.3,257.0L440.8,252.2L444.1,248.7L446.7,240.6L447.5,230.8L458.5,229.2L465.2,219.8L488.4,214.5L494.4,208.3Z", "cx": 496.8, "cy": 327.3}};
+const ADJ={"도봉구":["노원구","강북구"],"노원구":["도봉구","강북구","성북구","중랑구"],"강북구":["도봉구","노원구","성북구"],"성북구":["강북구","노원구","중랑구","동대문구","종로구"],"중랑구":["노원구","성북구","동대문구","광진구"],"동대문구":["성북구","중랑구","광진구","성동구","종로구","중구"],"성동구":["동대문구","광진구","중구","용산구","강남구"],"광진구":["중랑구","동대문구","성동구","강동구","송파구","강남구"],"종로구":["은평구","서대문구","중구","성북구","동대문구"],"중구":["종로구","서대문구","용산구","성동구","동대문구","마포구"],"용산구":["중구","마포구","성동구","영등포구","동작구","서초구","강남구"],"은평구":["종로구","서대문구","마포구"],"서대문구":["은평구","종로구","중구","마포구"],"마포구":["은평구","서대문구","중구","용산구","영등포구","강서구"],"강서구":["마포구","양천구","영등포구"],"양천구":["강서구","구로구","영등포구"],"구로구":["양천구","영등포구","금천구","관악구"],"금천구":["구로구","관악구"],"영등포구":["강서구","양천구","구로구","동작구","관악구","마포구","용산구"],"동작구":["영등포구","관악구","서초구","용산구"],"관악구":["동작구","서초구","금천구","구로구","영등포구"],"서초구":["동작구","관악구","강남구","용산구"],"강남구":["서초구","송파구","용산구","성동구","광진구"],"송파구":["강남구","강동구","광진구"],"강동구":["송파구","광진구"]};
+const NAMES=Object.keys(ADJ);
+const COLORS=["#1c7ed6","#f08c00","#2b8a3e","#7048e8","#c2255c","#0b7285","#5c940d","#495057"];
+const CARDS={
+ jongbu:{trap:1,name:"종부세 폭탄",desc:"집 2채 이상 가진 조는 모두 세금 5억을 낸다."},
+ chwideuk:{trap:1,name:"취득세 폭탄",desc:"이 집을 산 조가 세금 5억을 낸다."},
+ boyu:{trap:1,name:"보유세 폭탄",desc:"이 집을 산 조는 가진 집 1채당 세금 5억을 낸다."},
+ seize:{trap:1,name:"압류",desc:"점수 1등 조는 가장 비싼 집 1채를 압류당한다. 그 구는 게임 끝까지 아무도 살 수 없다."},
+ gtx:{trap:0,name:"GTX 개통",desc:"이 집을 산 조가 보너스 5억을 받는다."},
+ rebuild:{trap:0,name:"재건축 확정",desc:"이 집을 산 조가 보너스 10억을 받는다."},
+ school:{trap:0,name:"학군지 프리미엄",desc:"이 집을 산 조가 보너스 5억을 받는다."},
+ first:{trap:0,name:"첫 집 혜택",desc:"생애최초 특례! 점수 꼴등 조가 보너스 10억을 받는다."}};
+const TRAPS=["jongbu","chwideuk","boyu","seize"],BONUS=["gtx","rebuild","school","first"];
+const KEY="seoul-ttang-v1";
+const QZ=[
+{"id":"C1","lv":"C","type":"넌센스","q":"소가 웃으면?","a":"우하하"},
+{"id":"C2","lv":"C","type":"넌센스","q":"왕이 넘어지면?","a":"킹콩"},
+{"id":"C3","lv":"C","type":"넌센스","q":"바나나가 웃으면?","a":"바나나킥"},
+{"id":"C4","lv":"C","type":"넌센스","q":"물고기의 반대말은?","a":"불고기"},
+{"id":"C5","lv":"C","type":"넌센스","q":"아몬드가 죽으면?","a":"다이아몬드"},
+{"id":"C6","lv":"C","type":"넌센스","q":"세상에서 가장 쉬운 숫자는?","a":"190,000 (십구만 → 쉽구만)"},
+{"id":"C7","lv":"C","type":"넌센스","q":"자동차를 톡 치면?","a":"카톡"},
+{"id":"C8","lv":"C","type":"넌센스","q":"깨가 죽으면?","a":"주근깨"},
+{"id":"C9","lv":"C","type":"초성","q":"[서울 자치구] ㄱ ㄴ","a":"강남"},
+{"id":"C10","lv":"C","type":"초성","q":"[서울 자치구] ㅁ ㅍ","a":"마포"},
+{"id":"C11","lv":"C","type":"초성","q":"[서울 자치구] ㅇ ㅅ","a":"용산"},
+{"id":"C12","lv":"C","type":"초성","q":"[서울 자치구] ㅅ ㅊ","a":"서초"},
+{"id":"C13","lv":"C","type":"부동산","q":"큰돈을 맡기고 월세 없이 살다가, 나갈 때 그 돈을 돌려받는 방식은?","opts":["월세","전세","매매","분양"],"a":"② 전세"},
+{"id":"C14","lv":"C","type":"부동산","q":"1평은 약 몇 ㎡일까?","opts":["1.5㎡","3.3㎡","5㎡","10㎡"],"a":"② 3.3㎡"},
+{"id":"C15","lv":"C","type":"부동산","q":"지하철역이 가까운 동네를 부르는 말은?","opts":["숲세권","역세권","학세권","슬세권"],"a":"② 역세권"},
+{"id":"C16","lv":"C","type":"부동산","q":"잠실 롯데월드타워가 있는 구는?","opts":["강남구","송파구","광진구","강동구"],"a":"② 송파구"},
+{"id":"B1","lv":"B","type":"넌센스","q":"세상에서 가장 가난한 왕은?","a":"최저임금"},
+{"id":"B2","lv":"B","type":"넌센스","q":"비가 한 시간 동안 내리면?","a":"추적 60분"},
+{"id":"B3","lv":"B","type":"넌센스","q":"세상에서 가장 빠른 닭은?","a":"후다닥"},
+{"id":"B4","lv":"B","type":"넌센스","q":"개가 사람을 가르치면?","a":"개인지도"},
+{"id":"B5","lv":"B","type":"넌센스","q":"오리가 얼면?","a":"언덕 (언 덕 = 언 duck)"},
+{"id":"B6","lv":"B","type":"넌센스","q":"세상에서 가장 지루한 중학교는?","a":"로딩중"},
+{"id":"B7","lv":"B","type":"넌센스","q":"가장 억울한 도형은?","a":"원통 (원통하다)"},
+{"id":"B8","lv":"B","type":"넌센스","q":"공인중개사가 가장 좋아하는 산은?","a":"부동산"},
+{"id":"B9","lv":"B","type":"넌센스","q":"세상에서 가장 비싼 새는?","a":"백조 (100조)"},
+{"id":"B10","lv":"B","type":"초성","q":"[부동산 용어] ㅇ ㄲ  — 영혼까지 끌어모아 대출","a":"영끌"},
+{"id":"B11","lv":"B","type":"초성","q":"[부동산 용어] ㅊ ㅇ ㅌ ㅈ","a":"청약통장"},
+{"id":"B12","lv":"B","type":"초성","q":"[부동산 용어] ㅈ ㄱ ㅊ","a":"재건축"},
+{"id":"B13","lv":"B","type":"초성","q":"[부동산 용어] ㅇ ㅅ ㄱ","a":"역세권"},
+{"id":"B14","lv":"B","type":"초성","q":"[부동산 용어] ㄱ ㅌ ㅈ","a":"갭투자"},
+{"id":"B15","lv":"B","type":"초성","q":"[부동산 세금] ㅈ ㅂ ㅅ","a":"종부세 (종합부동산세)"},
+{"id":"B16","lv":"B","type":"초성","q":"[부동산 서류] ㄷ ㄱ ㅂ ㄷ ㅂ","a":"등기부등본"},
+{"id":"B17","lv":"B","type":"초성","q":"[서울 명소] ㅇ ㅇ ㄷ","a":"여의도"},
+{"id":"B18","lv":"B","type":"초성","q":"[서울 명소] ㄱ ㅎ ㅁ","a":"광화문"},
+{"id":"B19","lv":"B","type":"부동산","q":"여의도가 있는 구는?","opts":["마포구","용산구","영등포구","동작구"],"a":"③ 영등포구"},
+{"id":"B20","lv":"B","type":"부동산","q":"목동 아파트 단지가 있는 구는?","opts":["양천구","강서구","구로구","영등포구"],"a":"① 양천구"},
+{"id":"B21","lv":"B","type":"부동산","q":"상계동이 있는 구는?","opts":["도봉구","노원구","강북구","중랑구"],"a":"② 노원구"},
+{"id":"B22","lv":"B","type":"부동산","q":"대치동 학원가가 있는 구는?","opts":["서초구","송파구","강남구","양천구"],"a":"③ 강남구"},
+{"id":"B23","lv":"B","type":"부동산","q":"‘국민평형’이라고 불리는 아파트 전용면적은?","opts":["59㎡","84㎡","102㎡","114㎡"],"a":"② 84㎡ (약 34평형)"},
+{"id":"B24","lv":"B","type":"부동산","q":"집을 사기 전에 직접 동네를 돌아보는 것을 뭐라고 할까?","opts":["임장","청약","경매","등기"],"a":"① 임장"},
+{"id":"B25","lv":"B","type":"부동산","q":"새 아파트를 분양받으려고 신청하는 것은?","opts":["경매","청약","전매","증여"],"a":"② 청약"},
+{"id":"B26","lv":"B","type":"부동산","q":"집을 살 때 산 사람이 내는 세금은?","opts":["취득세","양도세","종부세","상속세"],"a":"① 취득세"},
+{"id":"B27","lv":"B","type":"부동산","q":"집을 팔아서 남긴 이익에 붙는 세금은?","opts":["취득세","재산세","양도소득세","부가가치세"],"a":"③ 양도소득세"},
+{"id":"B28","lv":"B","type":"부동산","q":"서울의 자치구는 모두 몇 개일까?","opts":["20개","25개","27개","30개"],"a":"② 25개"},
+{"id":"A1","lv":"A","type":"넌센스","q":"왕이 궁에 들어가기 싫을 때 하는 말은?","a":"궁시렁궁시렁"},
+{"id":"A2","lv":"A","type":"초성","q":"[부동산 용어] ㄲ ㅌ ㅈ ㅅ  — 집값보다 전세금이 더 높은 위험한 집","a":"깡통전세"},
+{"id":"A3","lv":"A","type":"초성","q":"[서울 랜드마크] ㄹ ㄷ ㅇ ㄷ ㅌ ㅇ","a":"롯데월드타워"},
+{"id":"A4","lv":"A","type":"부동산","q":"등기부등본에서 근저당(대출) 같은 ‘소유권 말고 다른 권리’가 적히는 곳은?","opts":["표제부","갑구","을구","병구"],"a":"③ 을구"},
+{"id":"A5","lv":"A","type":"부동산","q":"재산세는 매년 몇 월 1일에 집을 가진 사람에게 매겨질까?","opts":["1월","3월","6월","9월"],"a":"③ 6월 1일"},
+{"id":"A6","lv":"A","type":"부동산","q":"집값 대비 대출받을 수 있는 비율을 뜻하는 말은?","opts":["DSR","LTV","DTI","PIR"],"a":"② LTV (주택담보대출비율)"}
+]
+;const INFO={
+"gu":{
+"종로구":["도심","광화문 · 경복궁 · 북촌한옥마을","서울의 옛 중심이자 광화문 일대 업무지구(CBD)가 있는 곳이에요. 궁궐과 한옥마을이 많아 관광객도 많아요."],
+"중구":["도심","명동 · 시청 · 을지로 · 남대문시장","시청과 은행 본점이 모인 서울 한복판 업무지구(CBD)예요. 사무실이 많고 아파트는 적은 편이에요."],
+"용산구":["도심","한남동 · 이촌동 · 이태원 · 용산역","한강변 고급 주거지와 이태원 상권이 있어요. 용산역 일대에 국제업무지구 개발이 추진되고 있어요."],
+"성동구":["동북","성수동 · 서울숲 · 왕십리","성수동 카페거리와 IT·스타트업 사무실이 많아 요즘 가장 뜨는 동네 중 하나예요. 서울숲과 한강이 가까워요."],
+"광진구":["동북","건대입구 · 어린이대공원 · 광장동","건대입구 상권과 어린이대공원이 있어요. 광장동은 한강변 조용한 주거지로 학군이 좋다고 알려져 있어요."],
+"동대문구":["동북","청량리역 · 경동시장 · 이문·휘경 뉴타운","청량리역은 여러 철도 노선이 지나는 교통 중심이에요. 청량리 초고층 개발과 이문·휘경 뉴타운으로 새 아파트가 늘고 있어요."],
+"중랑구":["동북","상봉역 · 면목동 · 망우산","상봉역에서 7호선·경의중앙선·경춘선을 갈아탈 수 있어요. 중랑천을 따라 주거지가 넓게 퍼져 있어요."],
+"성북구":["동북","길음뉴타운 · 고려대 · 성북동","고려대 등 대학이 많고 길음뉴타운에 아파트 단지가 모여 있어요. 성북동은 대사관저가 있는 전통 부촌이에요."],
+"강북구":["동북","미아동 · 수유동 · 우이동 북한산","북한산 아래 자연환경이 좋은 주거지예요. 미아뉴타운과 우이신설선 경전철이 있어요."],
+"도봉구":["동북","창동 · 쌍문동 · 도봉산","도봉산 아래 조용한 주거지예요. 창동역 일대에 공연장과 업무시설 개발이 추진되고 있어요."],
+"노원구":["동북","상계동 · 중계동 학원가 · 공릉동","상계·중계동에 대단지 아파트가 몰려 있는 베드타운이에요. 중계동 은행사거리 학원가가 유명하고, 오래된 단지들이 재건축을 준비하고 있어요."],
+"은평구":["서북","은평뉴타운 · 연신내 · 불광동","북한산 아래 은평뉴타운이 있는 주거지예요. 연신내역에 GTX-A가 다녀 서울역까지 빨리 갈 수 있어요."],
+"서대문구":["서북","신촌 · 연세대 · 이화여대 · 가재울뉴타운","신촌 대학가가 있는 젊은 동네예요. 가재울·북아현 뉴타운으로 새 아파트 단지가 들어섰어요."],
+"마포구":["서북","홍대 · 합정 · 상암DMC · 공덕","홍대 상권과 상암 디지털미디어시티(방송사 밀집)가 있어요. 공덕·아현 일대 대단지 아파트가 인기가 많아요."],
+"양천구":["서남","목동 신시가지 · 목동 학원가","목동 신시가지 아파트 1~14단지가 유명하고 재건축을 추진하고 있어요. 대치동과 함께 손꼽히는 학원가가 있어요."],
+"강서구":["서남","마곡지구 · 김포공항 · 발산","마곡지구에 대기업 연구소가 모인 R&D 단지가 있어요. 김포공항이 가깝고 9호선·공항철도가 지나요."],
+"구로구":["서남","구로디지털단지 · 신도림역 · 개봉동","G밸리(구로·가산디지털단지) 일부로 IT 회사가 많아요. 신도림역은 1·2호선 환승역이라 교통이 편해요."],
+"금천구":["서남","가산디지털단지 · 독산동 · 시흥동","가산디지털단지 IT 회사와 아울렛 상가가 모인 G밸리의 중심이에요. 서울 서남쪽 끝 경기도와 맞닿아 있어요."],
+"영등포구":["서남","여의도 · 영등포역 · 문래동","여의도는 국회와 증권사가 모인 금융 업무지구(YBD)예요. 영등포역 상권과 문래동 예술촌도 있어요."],
+"동작구":["서남","노량진 · 흑석뉴타운 · 사당 · 현충원","노량진 수산시장과 공무원 학원가가 유명해요. 한강변 흑석뉴타운과 국립서울현충원이 있어요."],
+"관악구":["서남","서울대 · 신림동 · 봉천동","서울대학교가 있고 1인 가구가 많은 동네예요. 신림선 경전철이 생겨 여의도 가기가 편해졌어요."],
+"서초구":["동남","반포 · 잠원 · 서초동 법조타운 · 양재","반포·잠원 한강변 고급 아파트가 유명해요. 법원과 검찰청이 모인 법조타운, 양재 R&D 지구가 있어요."],
+"강남구":["동남","테헤란로 · 대치동 · 압구정 · 개포","테헤란로 업무지구(GBD)와 대치동 학원가가 있는 대한민국 대표 부촌이에요. 압구정·개포 등 재건축 단지도 많아요."],
+"송파구":["동남","잠실 · 롯데월드타워 · 올림픽공원 · 문정","잠실 롯데월드타워와 올림픽공원이 있어요. 잠실 대단지 아파트와 헬리오시티 같은 대규모 단지가 많아요."],
+"강동구":["동남","고덕 · 둔촌 · 천호 · 암사","고덕·둔촌 재건축으로 새 아파트 대단지가 많이 생겼어요. 한강과 일자산 등 녹지가 가까운 주거지예요."]
+},
+"card":{
+"jongbu":["종합부동산세","비싼 집이나 여러 채의 집을 가진 사람에게 나라가 따로 더 걷는 세금이에요. 집이 많을수록, 비쌀수록 많이 내요. 매년 12월에 내요."],
+"chwideuk":["취득세","집을 살 때 딱 한 번 내는 세금이에요. 이미 집이 있는 사람이 또 사면 세율이 훨씬 높아져요(다주택자 중과)."],
+"boyu":["보유세","집을 갖고 있기만 해도 매년 내는 세금이에요. 재산세와 종부세를 합쳐서 부르는 말이라, 집이 많을수록 부담이 커져요."],
+"seize":["압류","세금이나 빚을 갚지 못하면 나라나 은행이 그 집을 마음대로 팔지 못하게 붙잡아 두는 거예요. 끝내 못 갚으면 경매로 넘어가 집을 잃을 수 있어요."],
+"gtx":["GTX","수도권광역급행철도예요. 경기도와 서울 중심을 아주 빠르게 잇는 지하 급행열차라, 역이 생기면 출퇴근이 편해져 집값에 호재가 돼요."],
+"rebuild":["재건축","낡은 아파트를 허물고 새 아파트로 다시 짓는 거예요. 확정되면 새 아파트가 된다는 기대감에 값이 오르는 경우가 많아요."],
+"school":["학군지","좋은 학교와 학원가가 가까운 동네예요. 자녀 교육 때문에 찾는 사람이 꾸준해서 집값이 잘 버텨요."],
+"first":["생애최초 특례","평생 처음 집을 사는 사람에게 대출을 더 해 주거나 취득세를 깎아 주는 혜택이에요."]
+}
+}
+;const LV={A:"상",B:"중",C:"하"};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function fresh(){return{phase:"setup",teamN:4,names:[],biz:[],bizN:3,noAdj:true,prices:{A:30,B:20,C:10},trapN:4,bonusN:4,teams:[],owner:{},locked:{},cards:{},turn:0,log:[],sel:null,used:{},qoff:{},qcur:null,pop:[],popN:0,drawing:false}}
+function load(raw){try{const s=JSON.parse(raw);if(!s||!s.phase)return null;s.locked=s.locked||{};s.used=s.used||{};s.qoff=s.qoff||{};s.pop=s.pop||[];s.popN=s.popN||0;if(s.trapN>4){s.trapN=4;s.bonusN=4}const mp={loan:"boyu",rate:"seize",freeze:"school",rent:"school"};for(const g in s.cards)s.cards[g]=mp[s.cards[g]]||s.cards[g];return s}catch(e){return null}}
+let S=fresh(),H=[],RD=[],flash=null,newArm=0,MODE=null,host=false,lastPop=0,flashT=null,ping=0;
+try{S=load(localStorage.getItem(KEY))||S}catch(e){}
+try{const u=JSON.parse(localStorage.getItem(KEY+"-undo"));if(u&&Array.isArray(u.H)&&u.H.every(x=>x&&x.s)){H=u.H;RD=u.RD||[]}}catch(e){}
+try{MODE=sessionStorage.getItem("ttang-mode")}catch(e){}
+{const h=location.hash.slice(1);if(h==="host"||h==="screen")MODE=h}
+const isLock=g=>!!(S.locked&&S.locked[g]);const done=()=>NAMES.every(x=>S.owner[x]!=null||isLock(x));
+
+const push=l=>{H.push({s:JSON.stringify(S),l:l||"조작"});if(H.length>80)H.shift();RD=[];saveUndo()};
+const saveUndo=()=>{try{localStorage.setItem(KEY+"-undo",JSON.stringify({H,RD}))}catch(e){}};
+function undo(){if(!H.length)return;const e=H.pop();RD.push({s:JSON.stringify(S),l:e.l});S=load(e.s)||S;save();saveUndo();toast(`되돌렸어요: ${e.l}`);render()}
+function redo(){if(!RD.length)return;const e=RD.pop();H.push({s:JSON.stringify(S),l:e.l});S=load(e.s)||S;save();saveUndo();toast(`다시 했어요: ${e.l}`);render()}
+function toast(m){let d=$("toast");if(!d){d=document.createElement("div");d.id="toast";document.body.appendChild(d)}d.textContent=m;d.className="on";clearTimeout(d._t);d._t=setTimeout(()=>d.className="",2600)}
+const log=m=>S.log.unshift(m);
+function dist(){const d={};S.biz.forEach(b=>d[b]=0);const q=[...S.biz];while(q.length){const x=q.shift();for(const n of ADJ[x])if(d[n]==null){d[n]=d[x]+1;q.push(n)}}return d}
+let D={};
+const tier=g=>!S.biz.length?null:D[g]===0?"A":D[g]===1?"B":"C";
+const price=g=>S.prices[tier(g)]||0;
+const owned=i=>NAMES.filter(g=>S.owner[g]===i);
+function stats(){return S.teams.map((t,i)=>{const hs=owned(i),house=hs.reduce((a,g)=>a+price(g),0);return{i,t,n:hs.length,house,score:house-t.tax+t.bonus}})}
+const tops=()=>{const st=stats(),m=Math.max(...st.map(s=>s.score));return st.filter(s=>s.score===m).map(s=>s.i)};
+const bottoms=()=>{const st=stats(),m=Math.min(...st.map(s=>s.score));return st.filter(s=>s.score===m).map(s=>s.i)};
+const tn=i=>S.teams[i].name;
+
+function applyCard(id,buyer){
+  const out=[],T=S.teams;
+  if(id==="jongbu")T.forEach((t,i)=>{if(owned(i).length>=2){t.tax+=5;out.push(`${tn(i)}: 세금 −5억`)}});
+  if(id==="chwideuk"){T[buyer].tax+=5;out.push(`${tn(buyer)}: 세금 −5억`)}
+  if(id==="boyu"){const n=owned(buyer).length;T[buyer].tax+=5*n;out.push(`${tn(buyer)}: 보유세 −${5*n}억 (${n}채 × 5억)`)}
+  if(id==="seize")tops().forEach(i=>{const hs=owned(i).sort((a,b)=>price(b)-price(a));if(hs.length){delete S.owner[hs[0]];S.locked[hs[0]]=i+1;const tt=T[i];tt.seized=(tt.seized||0)+price(hs[0]);(tt.seizedList=tt.seizedList||[]).push(hs[0]);out.push(`${tn(i)}: ${hs[0]}(${price(hs[0])}억) 압류 → 아무도 살 수 없음`)}});
+  if(id==="school"){T[buyer].bonus+=5;out.push(`${tn(buyer)}: 보너스 +5억`)}
+  if(id==="gtx"){T[buyer].bonus+=5;out.push(`${tn(buyer)}: 보너스 +5억`)}
+  if(id==="rebuild"){T[buyer].bonus+=10;out.push(`${tn(buyer)}: 보너스 +10억`)}
+  if(id==="first")bottoms().forEach(i=>{T[i].bonus+=10;out.push(`${tn(i)}: 보너스 +10억`)});
+  if(!out.length)out.push("해당하는 조가 없어 아무 일도 일어나지 않았다.");
+  return out}
+function advance(){const n=S.teams.length;for(let k=0;k<n;k++){S.turn=(S.turn+1)%n;const t=S.teams[S.turn];if(t.skip){t.skip=false;log(`${t.name}: 거래 금지로 차례를 쉼`);continue}break}}
+function rankHTML(){const st=stats().sort((a,b)=>b.score-a.score),mx=Math.max(1,...st.map(s=>s.score));
+  return st.map((s,k)=>`<div class="rank${k===0&&s.score>0?" top":""}"><div class="n">${k+1}</div><div class="nm"><span class="chip" style="background:${s.t.color}"></span>${esc(s.t.name)}${s.t.skip?'<span class="tag">한 번 쉼</span>':""}${s.t.seized?'<span class="tag">압류</span>':""}</div><div class="sc${s.score<0?" neg":""}">${s.score}억</div><div class="bar"><b style="width:${Math.max(0,s.score/mx*100)}%;background:${s.t.color}"></b></div><div class="det">집 ${s.n}채 ${s.house}억 · 세금 −${s.t.tax}억 · 보너스 +${s.t.bonus}억</div>${s.t.seized?`<div class="det seiz">압류로 잃은 집 −${s.t.seized}억 (${s.t.seizedList.join(", ")}) · 점수에 이미 반영</div>`:""}</div>`).join("")}
+function setupHTML(){const n=S.teamN,ops=(a,v)=>a.map(x=>`<option${x==v?" selected":""}>${x}</option>`).join("");
+  return `<div class="card"><h2>게임 준비</h2>
+  <label for="sTeam">조 개수</label><select id="sTeam">${ops([2,3,4,5,6,7,8],n)}</select>
+  <label>조 이름</label><div class="names">${Array.from({length:n},(_,i)=>`<input data-i="${i}" class="nmI" value="${esc(S.names[i]||i+1+"조")}" aria-label="${i+1}번째 조 이름">`).join("")}</div>
+  <label for="sBiz">업무지구 개수</label><select id="sBiz">${ops([1,2,3,4],S.bizN)}</select>
+  <label class="chk"><input type="checkbox" id="sAdj"${S.noAdj?" checked":""}>업무지구끼리 붙어 있지 않게 뽑기</label><p class="note" style="margin:2px 0 0">서울을 서북·동북·서남·동남 4권역으로 나눠, 권역을 먼저 뽑고 각 권역에서 1곳씩 뽑아요. (도심권 종로·중구·용산은 서북권에 포함)</p>
+  <label>아파트 가격 (억) — 업무지구 · 인접 · 외곽</label><div class="grid3">${["A","B","C"].map(k=>`<input type="number" min="0" class="prI" data-k="${k}" value="${S.prices[k]}" aria-label="${k} 가격">`).join("")}</div>
+  <label>퀴즈 제한 시간 · 타이머 소리</label><div class="grid3"><select id="sSec">${ops([3,5,7,10,15],S.qsec||5)}</select><select id="sSnd"><option value="1"${S.sound===false?"":" selected"}>소리 켬</option><option value="0"${S.sound===false?" selected":""}>소리 끔</option></select></div>
+  <label>숨길 카드 — 함정 · 호재</label><div class="grid3"><select id="sTrap">${ops([0,1,2,3,4],S.trapN)}</select><select id="sBon">${ops([0,1,2,3,4],S.bonusN)}</select></div>
+  <div class="btns"><button id="bDraw"${S.drawing?" disabled":""}>업무지구 추첨하기</button><button class="pri" id="bStart"${S.biz.length?"":" disabled"}>게임 시작</button></div>
+  <p class="note">★ 업무지구 = 가장 비싼 구, 바로 옆 = 인접, 나머지 = 외곽. ${S.biz.length?`추첨 결과: <b>${S.biz.map(g=>`${g}(${zoneOf(g)})`).join(", ")}</b>. 관객 화면에는 공개되지 않아요. 마음에 안 들면 다시 추첨하세요.`:"추첨 결과와 카드 위치는 이 진행자 화면에만 보여요. 관객 화면에서는 추첨 애니메이션만 나와요."} 게임 중에는 집을 산 구만 가격이 공개됩니다.</p>${qListHTML()}</div>`}
+function nextQ(g,label){push(label);const q=QZ.find(x=>x.id===S.qcur.id);S.used[q.id]=1;log(`${g} 문제 교체 — 이전 정답 「${q.a}」`);
+  pickQ(g,q.id,q.type);const n=QZ.find(x=>x.id===S.qcur.id),lv=tier(g);
+  toast(n.type===q.type&&n.lv===lv?`다음 문제: ${n.type} · 난이도 ${LV[n.lv]}`:`${q.type} · 난이도 ${LV[lv]} 문제가 다 떨어져서 ${n.type} · 난이도 ${LV[n.lv]} 문제를 냈어요`);save();render()}
+function pickQ(g,skip,type){const lv=tier(g),ok=x=>!S.qoff[x.id]&&!S.used[x.id]&&x.id!==skip;
+  let pool=type?QZ.filter(x=>x.lv===lv&&x.type===type&&ok(x)):[];if(!pool.length)pool=QZ.filter(x=>x.lv===lv&&ok(x));if(!pool.length)pool=QZ.filter(ok);if(!pool.length)pool=QZ.filter(x=>!S.qoff[x.id]&&x.id!==skip);if(!pool.length)pool=QZ;
+  S.qcur={g,id:pool[Math.floor(Math.random()*pool.length)].id,show:false,open:false,t0:0};save()}
+function qListHTML(){const need={A:0,B:0,C:0};if(S.biz.length){D=dist();NAMES.forEach(g=>need[tier(g)]++)}
+  return `<details class="ql"><summary>문제 고르기 — ${QZ.filter(x=>!S.qoff[x.id]).length} / ${QZ.length}문제 사용</summary>${["A","B","C"].map(l=>{const qs=QZ.filter(x=>x.lv===l);return `<h3>난이도 ${LV[l]} · ${qs.filter(x=>!S.qoff[x.id]).length}문제 선택${S.biz.length?` (필요 ${need[l]}문제)`:""}</h3>${qs.map(x=>`<label class="chk qi"><input type="checkbox" data-q="${x.id}"${S.qoff[x.id]?"":" checked"}><span><em>${x.type}</em> ${esc(x.q)} → <b>${esc(x.a)}</b></span></label>`).join("")}`}).join("")}</details>`}
+function bindSetup(){
+  document.querySelectorAll(".qi input").forEach(x=>x.onchange=()=>{if(x.checked)delete S.qoff[x.dataset.q];else S.qoff[x.dataset.q]=1;save();const d=document.querySelector(".ql"),o=d.open;$("side").querySelector(".ql").outerHTML=qListHTML();document.querySelector(".ql").open=o;bindSetup()});
+  $("sTeam").onchange=e=>{S.teamN=+e.target.value;save();render()};
+  document.querySelectorAll(".nmI").forEach(x=>x.oninput=()=>{S.names[+x.dataset.i]=x.value;save()});
+  document.querySelectorAll(".prI").forEach(x=>x.oninput=()=>{S.prices[x.dataset.k]=Math.max(0,+x.value||0);save();drawMap()});
+  $("sBiz").onchange=e=>{S.bizN=+e.target.value;save()};$("sSec").onchange=e=>{S.qsec=+e.target.value;save()};$("sSnd").onchange=e=>{S.sound=e.target.value==="1";save()};$("sAdj").onchange=e=>{S.noAdj=e.target.checked;save()};
+  $("sTrap").onchange=e=>{S.trapN=+e.target.value;if(S.biz.length)placeCards();save();render()};$("sBon").onchange=e=>{S.bonusN=+e.target.value;if(S.biz.length)placeCards();save();render()};
+  $("bDraw").onclick=draw;$("bStart").onclick=start}
+const ZONES={"서북권":["은평구","서대문구","마포구","종로구","중구","용산구"],"동북권":["성동구","광진구","동대문구","중랑구","성북구","강북구","도봉구","노원구"],"서남권":["강서구","양천구","구로구","금천구","영등포구","동작구","관악구"],"동남권":["서초구","강남구","송파구","강동구"]};
+const zoneOf=g=>Object.keys(ZONES).find(z=>ZONES[z].includes(g));
+function pick(){const n=Math.min(S.bizN,4);let b=[];
+  for(let k=0;k<800;k++){const zs=shuffle(Object.keys(ZONES)).slice(0,n);b=zs.map(z=>shuffle(ZONES[z])[0]);if(!S.noAdj||b.every(x=>b.every(y=>!ADJ[x].includes(y))))return b}return b}
+function placeCards(){const deck=[...shuffle(TRAPS).slice(0,S.trapN),...shuffle(BONUS).slice(0,S.bonusN)],spots=shuffle(NAMES);S.cards={};deck.forEach((c,k)=>S.cards[spots[k]]=c);S.deck=deck;S.revealed={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){syncBad=true}};
+let syncBad=false;
+function pop(o){S.popN=(S.popN||0)+1;o.id=S.popN;S.pop.push(o)}
+function buy(g,i){
+  push(`${tn(i)} ${g} 매수`);const qa=S.qcur&&S.qcur.g===g?QZ.find(x=>x.id===S.qcur.id):null;if(qa)S.used[qa.id]=1;S.qcur=null;S.owner[g]=i;const pr=price(g),tl={A:"업무지구",B:"인접",C:"외곽"}[tier(g)];log(`${tn(i)} — ${g} 매수 (${pr}억)`);
+  const st=stats().find(s=>s.i===i),c=S.cards[g];
+  pop({title:`축하 — ${tn(i)} ${g} ${pr}억`,gu:g,cls:"win",color:S.teams[i].color,confetti:1,html:`<div class="kind">매수 성공 · ${tl}</div><h2>축하합니다!</h2>${qa?`<p class="note">정답: <b>${esc(qa.a)}</b></p>`:""}<p class="lead"><b>${esc(tn(i))}</b>가 <b>${g}</b> 아파트를 샀어요</p><div class="money"><span>이 집 가격</span><b>${pr}억</b></div><div class="money sm"><span>${esc(tn(i))} 총자산</span><b>${st.score}억</b><em>집 ${st.n}채</em></div>${c?`<p class="note warnline">이 구에 숨은 카드가 있어요!</p>`:""}`});
+  if(c){delete S.cards[g];S.revealed=S.revealed||{};const r=applyCard(c,i);S.revealed[c]={g,team:tn(i),r};log(`카드 「${CARDS[c].name}」: ${r.join(", ")}`);const k=CARDS[c];
+    pop({title:`${k.trap?"함정":"호재"} 카드 — ${k.name}`,card:c,cls:k.trap?"trap":"",html:`<div class="kind">${k.trap?"함정 카드":"호재 카드"} · ${g}</div><h2>${k.name}</h2><p>${k.desc}</p><ul>${r.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`})}
+  advance();S.sel=null;if(done())finish(true);save();render()}
+function pass(g){push(`${g} 유찰`);if(S.qcur&&S.qcur.g===g){S.used[S.qcur.id]=1;log(`정답은 「${QZ.find(x=>x.id===S.qcur.id).a}」`)}S.qcur=null;log(`${g} 유찰 — 모든 조 오답`);advance();S.sel=null;save();render()}
+function endHTML(){const st=stats().sort((a,b)=>b.score-a.score),w=st.filter(s=>s.score===st[0].score);
+  return `<div class="kind">게임 종료</div><h2>${w.length>1?"동점!":esc(w[0].t.name)+" 우승"}</h2><p>${w.length>1?`${w.map(s=>esc(s.t.name)).join(", ")}가 ${st[0].score}억으로 같아요. 진행자가 퀴즈 한 문제를 내고, 먼저 맞히는 조가 우승!`:`최종 점수 ${st[0].score}억`}</p><ul>${st.map((s,k)=>`<li>${k+1}위 ${esc(s.t.name)} — ${s.score}억 (집 ${s.n}채${s.t.seized?`, 압류 −${s.t.seized}억`:""})</li>`).join("")}</ul>`}
+function finish(noSave){if(S.phase==="play"&&!noSave)push("게임 종료");S.phase="end";S.sel=null;pop({title:"게임 종료 — 최종 순위",cls:"",html:endHTML()});if(!noSave){save();render()}}
+
+function drawMap(){
+  D=dist();const sv=$("map");let p="",l="";
+  for(const g of NAMES){const o=S.owner[g],lk=isLock(g),vis=host||o!=null||lk||S.phase==="end",t=vis?tier(g):null;
+    const fill=lk?"#3a3a40":o!=null?S.teams[o].color:t?`var(--t${t})`:"var(--tH)";
+    p+=`<path class="gu${S.sel===g?" sel":""}${flash===g?" flash":""}" data-g="${g}" d="${GEO[g].d}" style="fill:${fill}"><title>${g}</title></path>`;
+    const {cx,cy}=GEO[g],own=o!=null||lk||flash===g;
+    l+=`<text class="lbl${own?" own":""}" x="${cx}" y="${t==="A"?cy-12:cy-3}">${t==="A"?`<tspan class="star" x="${cx}">★</tspan><tspan x="${cx}" dy="20">`:"<tspan>"}${g==="중구"?g:g.replace(/구$/,"")}</tspan><tspan class="p" x="${cx}" dy="19">${lk?"압류":t?price(g)+"억":"?"}</tspan></text>`;
+    if(host&&S.cards[g]){const tr=CARDS[S.cards[g]].trap,oy=tier(g)==="A"?16:0;l+=`<g class="hid"><rect x="${cx-30}" y="${cy-58-oy}" width="60" height="28" rx="14" fill="${tr?"#d9381e":"#f2b705"}"/><text x="${cx}" y="${cy-38-oy}" fill="${tr?"#fff":"#17171a"}">${tr?"함정":"호재"}</text></g>`}}
+  const so=S.sel&&GEO[S.sel]?`<path class="self" d="${GEO[S.sel].d}"/><path class="selo" d="${GEO[S.sel].d}"/><path class="seli" d="${GEO[S.sel].d}"/>`:"";
+  sv.innerHTML=p+so+l;
+  $("legend").innerHTML=host?`<span><i style="background:var(--tA)"></i>업무지구 ★</span><span><i style="background:var(--tB)"></i>인접</span><span><i style="background:var(--tC)"></i>외곽</span><span><i style="background:#3a3a40"></i>압류</span><span>함정·호재 배지는 이 화면에만 보여요</span>`:`<span><i style="background:var(--tH)"></i>아직 아무도 안 산 구 (가격 비공개)</span><span>색칠된 구 = 그 조가 산 집</span><span><i style="background:#3a3a40"></i>압류 (아무도 못 삼)</span>`}
+function deckHTML(forHost){const left={};for(const [g,c] of Object.entries(S.cards))left[c]=g;const rv=S.revealed||{};
+  const deck=S.deck&&S.deck.length?S.deck:[...new Set([...Object.values(S.cards),...Object.keys(rv)])];
+  const sort=a=>[...a.filter(c=>CARDS[c].trap),...a.filter(c=>!CARDS[c].trap)];
+  const rem=sort(deck.filter(c=>left[c]!=null)),found=sort(deck.filter(c=>left[c]==null&&rv[c]));
+  const tag=c=>`<span class="dk ${CARDS[c].trap?"t":"b"}">${CARDS[c].trap?"함정":"호재"}</span>`;
+  const n=(a,tr)=>a.filter(c=>!!CARDS[c].trap===tr).length;
+  return `<div class="card deckc"><h2>남은 카드 <small>함정 ${n(rem,true)} · 호재 ${n(rem,false)}</small></h2>${rem.length?`<ul>${rem.map(c=>`<li>${tag(c)}<b>${CARDS[c].name}</b><em>${forHost?`숨은 곳: ${left[c]}`:"아직 숨어 있음"}</em></li>`).join("")}</ul>`:`<p class="note">남은 카드가 없어요.</p>`}
+  <h3 class="fh">발견된 카드 <small>${found.length}장</small></h3>${found.length?`<ul>${found.map(c=>{const v=typeof rv[c]==="string"?{g:rv[c]}:rv[c];return `<li class="found">${tag(c)}<b>${CARDS[c].name}</b><em>${esc(v.g)}${v.team?` · ${esc(v.team)}가 발견`:""}</em>${v.r?`<div class="fr">${v.r.map(esc).join(" · ")}</div>`:""}</li>`}).join("")}</ul>`:`<p class="note">아직 발견된 카드가 없어요.</p>`}</div>`}
+function cardsHTML(){return `<div class="card hostc"><h2>업무지구</h2><p style="margin:0"><b>${S.biz.map(g=>`${g}(${zoneOf(g)})`).join(", ")||"추첨 전"}</b></p><p class="note">관객 화면에는 공개되지 않아요.</p></div>${S.biz.length?deckHTML(true):""}`}
+function progressHTML(){const empty=NAMES.filter(g=>S.owner[g]==null&&!isLock(g)),by=l=>empty.filter(g=>tier(g)===l).length,ql=l=>QZ.filter(x=>x.lv===l&&!S.qoff[x.id]&&!S.used[x.id]).length,cs=Object.values(S.cards);
+  const row=(l)=>{const a=by(l),b=ql(l);return `<tr><td>${{A:"업무지구 (상)",B:"인접 (중)",C:"외곽 (하)"}[l]}</td><td class="r">${a}</td><td class="r${b<a?" warn":""}">${b}</td></tr>`};
+  return `<div class="card"><h2>진행 현황</h2><div class="kpis"><div><b>${empty.length}</b><span>남은 빈집</span></div><div><b>${NAMES.filter(g=>S.owner[g]!=null).length}</b><span>팔린 집</span></div><div><b>${Object.keys(S.locked).length}</b><span>압류</span></div><div><b>${cs.filter(c=>CARDS[c].trap).length}·${cs.filter(c=>!CARDS[c].trap).length}</b><span>남은 함정·호재</span></div></div>
+  <table class="prog"><thead><tr><th>등급</th><th class="r">남은 빈집</th><th class="r">남은 문제</th></tr></thead><tbody>${row("A")}${row("B")}${row("C")}</tbody></table><p class="note">문제가 모자라면 다른 등급 문제가 대신 나와요.</p></div>`}
+function logHTML(n){const L=n?S.log.slice(0,n):S.log;return `<div class="card"><h2>기록</h2><ul class="log">${L.map(m=>`<li>${esc(m)}</li>`).join("")||"<li>아직 거래가 없어요.</li>"}</ul></div>`}
+function quizHTML(q,forHost){const c=S.qcur,show=c.show,open=c.open,sec=S.qsec||5;
+  const body=`<div class="qt">${q.type} 퀴즈${forHost?` · 난이도 ${LV[q.lv]}`:""}</div><div class="qq">${esc(q.q)}</div>${q.opts?`<ol class="qo">${q.opts.map(o=>`<li>${esc(o)}</li>`).join("")}</ol>`:""}`;
+  const tm=open?`<div class="timer" id="tmr"><b></b><span><i></i></span></div>`:"";
+  if(forHost)return `<div class="quiz${open?"":" pre"}">${open?tm:`<p class="prenote">아직 큰 화면에는 문제가 안 보여요</p>`}${body}
+    <div class="qa on hosta">정답: ${esc(q.a)} <small>${show?"· 큰 화면에 공개 중":"· 진행자만 보임"}</small></div>
+    <div class="btns">${open?`<button id="bRe" class="pri">타이머 다시 ${sec}초 (다음 조 도전)</button><button id="bAns">${show?"큰 화면 정답 가리기":"큰 화면에 정답 공개"}</button>`:`<button id="bGo" class="pri go">퀴즈 시작 · ${sec}초</button>`}<button id="bSkip">다음 문제 (같은 카테고리 · 같은 난이도)</button></div></div>`;
+  if(!open)return `<div class="quiz wait"><div class="qq">문제 준비 중…</div><p class="note">진행자가 퀴즈를 시작하면 문제가 공개되고 ${sec}초 타이머가 돌아가요.</p></div>`;
+  return `<div class="quiz">${tm}${body}<div class="qa${show?" on":""}">${show?`정답: ${esc(q.a)}`:""}</div></div>`}
+function tick(){const el=$("tmr");if(!el||!S.qcur||!S.qcur.open||!S.qcur.t0)return;const sec=S.qsec||5,rem=sec-(Date.now()-S.qcur.t0)/1000;
+  el.classList.toggle("over",rem<=0);el.classList.toggle("hot",rem>0&&rem<=2);el.querySelector("b").textContent=rem>0?Math.ceil(rem)+"초":"시간 종료!";el.querySelector("i").style.width=Math.max(0,rem/sec*100)+"%"}
+setInterval(tick,100);
+let AC=null;
+function beeps(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const sec=S.qsec||5,t0=AC.currentTime;
+  const tone=(at,f,d)=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=f;o.connect(g);g.connect(AC.destination);g.gain.setValueAtTime(.0001,t0+at);g.gain.exponentialRampToValueAtTime(.3,t0+at+.02);g.gain.exponentialRampToValueAtTime(.0001,t0+at+d);o.start(t0+at);o.stop(t0+at+d+.05)};
+  for(let k=Math.max(1,sec-3);k<sec;k++)tone(k,880,.12);tone(sec,440,.6)}catch(e){}}
+function startTimer(label){push(label);S.qcur.open=true;S.qcur.t0=Date.now();if(S.sound!==false)beeps();save();render()}
+function renderTools(){
+  const t=$("tools");
+  if(host)t.innerHTML=`<span class="sync" id="sync"></span><button id="bUndo"${H.length?"":" disabled"} title="Ctrl+Z">되돌리기</button><button id="bRedo"${RD.length?"":" disabled"} title="Ctrl+Shift+Z">다시 하기</button>${S.phase==="setup"?"":`<button id="bEnd">게임 종료</button>`}<button id="bNew" class="warn">${Date.now()-newArm<4000?"한 번 더 누르면 초기화":"새 게임"}</button><button id="bMode">화면 바꾸기</button>`;
+  else t.innerHTML=`<button id="bMode" class="ghost">화면 바꾸기</button>`;
+  $("bMode").onclick=()=>chooser(true);
+  if(!host)return;
+  syncLabel();
+  $("bUndo").onclick=undo;$("bRedo").onclick=redo;
+  if($("bEnd"))$("bEnd").onclick=()=>{if(S.phase==="play")finish();else{pop({title:"게임 종료 — 최종 순위",cls:"",html:endHTML()});save();render()}};
+  $("bNew").onclick=()=>{if(Date.now()-newArm<4000){const keep={teamN:S.teamN,names:S.names,prices:S.prices,bizN:S.bizN,noAdj:S.noAdj,trapN:S.trapN,bonusN:S.bonusN,qoff:S.qoff,qsec:S.qsec,sound:S.sound};push("새 게임으로 초기화");S=Object.assign(fresh(),keep);newArm=0;save();render()}else{newArm=Date.now();renderTools();setTimeout(renderTools,4000)}}}
+function syncLabel(){const s=$("sync");if(!s)return;const on=Date.now()-ping<7000;s.className="sync"+(on?" on":"");s.textContent=syncBad?"저장 불가 — 연결 안 됨":on?"관객 화면 연결됨":"관객 화면 대기 중"}
+
+function render(){
+  document.body.className=MODE||"";
+  drawMap();renderTools();
+  const left=NAMES.filter(g=>S.owner[g]==null&&!isLock(g)).length;
+  $("sub").textContent=host?(S.phase==="setup"?"진행자 화면 · 조와 업무지구를 정하고 시작하세요":`진행자 화면 · 남은 빈집 ${left} / 25 · 숨은 카드 ${Object.keys(S.cards).length}장`):(S.phase==="setup"?"곧 게임이 시작됩니다":`남은 빈집 ${left} / 25 · 숨은 카드 ${Object.keys(S.cards).length}장`);
+  if(host)renderHost();else{renderScreen();if(S.drawing&&!flashT)flashLoop()}
+  renderPop();renderTut();tick()}
+
+function undoBar(){if(!H.length&&!RD.length)return "";return `<div class="undo">${H.length?`<span>방금: <b>${esc(H[H.length-1].l)}</b></span><button id="bU2">되돌리기</button>`:`<span>되돌릴 조작이 없어요</span>`}${RD.length?`<button id="bR2">다시 하기: ${esc(RD[RD.length-1].l)}</button>`:""}</div>`}
+function bindUndoBar(){if($("bU2"))$("bU2").onclick=undo;if($("bR2"))$("bR2").onclick=redo}
+function renderHost(){
+  if(S.phase==="setup"){$("side").innerHTML=undoBar()+tutHTML()+setupHTML()+(S.biz.length?cardsHTML():"");bindSetup();bindUndoBar();bindTut();return}
+  const cur=S.teams[S.turn],P=S.pop||[];
+  $("side").innerHTML=`${undoBar()}${P.length?`<div class="card popc"><h2>큰 화면 팝업 ${P.length>1?`(${P.length}개 대기)`:""}</h2><p><b>${esc(P[0].title||"")}</b></p><div class="btns"><button class="pri" id="bPopNext">${P.length>1?"다음 팝업":"팝업 닫기"}</button>${infoLabel(P[0])?`<button id="bPopInfo">${S.popInfo?"큰 화면 설명 닫기":"큰 화면에 "+infoLabel(P[0])}</button>`:""}${P.length>1?`<button id="bPopAll">모두 닫기</button>`:""}</div><p class="note">Esc 키로도 넘길 수 있어요.</p></div>`:""}
+  <div class="card turn"><div class="row"><div><div class="sub" style="color:inherit;opacity:.7">지금 차례</div><div class="big"><span class="chip" style="background:${cur.color};width:22px;height:22px"></span>${esc(cur.name)}</div></div>${S.phase==="play"?`<button id="bNext">다음 조로 넘기기</button>`:""}</div></div>
+  <div class="card sel-panel" id="sel"></div>
+  ${progressHTML()}
+  <div class="card"><h2>실시간 순위</h2>${rankHTML()}</div>
+  ${cardsHTML()}${tutHTML()}${logHTML()}`;bindTut();
+  bindUndoBar();if($("bPopNext"))$("bPopNext").onclick=popNext;if($("bPopInfo"))$("bPopInfo").onclick=toggleInfo;if($("bPopAll"))$("bPopAll").onclick=()=>{S.pop=[];save();render()};
+  if($("bNext"))$("bNext").onclick=()=>{push(`${cur.name} 차례 넘김`);log(`${cur.name}: 차례 넘김`);advance();save();render()};
+  const g=S.sel,sel=$("sel");
+  if(S.phase==="end"){sel.innerHTML=`<h2>게임 종료</h2><p class="note">최종 순위가 큰 화면에 떠 있어요. 다시 띄우려면 위의 "게임 종료"를 누르세요.</p>`;return}
+  if(!g){sel.innerHTML=`<h2>자치구 선택</h2><p class="note">${esc(cur.name)}가 고른 자치구를 이 화면의 지도에서 누르세요. 큰 화면에 그 구와 문제가 함께 떠요.</p>`;return}
+  const t=tier(g),tl={A:"업무지구",B:"인접",C:"외곽"}[t],o=S.owner[g];
+  const cancel=`<div class="btns"><button id="bCancel">선택 취소</button></div>`;
+  if(isLock(g)){sel.innerHTML=`<h2>${g}</h2><p><b class="pr">압류</b> · ${esc(tn(S.locked[g]-1))}가 압류당한 구 (${price(g)}억). 아무도 살 수 없어요.</p>${cancel}`;$("bCancel").onclick=()=>{push(`${g} 선택 취소`);S.sel=null;save();render()};return}
+  if(o!=null){sel.innerHTML=`<h2>${g}</h2><p><b class="pr">${price(g)}억</b> · ${tl} · 주인 <b>${esc(tn(o))}</b></p><p class="note">잘못 눌렀다면 맨 위의 되돌리기를 누르세요 (Ctrl+Z).</p>${cancel}`;$("bCancel").onclick=()=>{push(`${g} 선택 취소`);S.sel=null;save();render()};return}
+  const order=S.teams.map((_,k)=>(S.turn+k)%S.teams.length);
+  if(!S.qcur||S.qcur.g!==g)pickQ(g);const q=QZ.find(x=>x.id===S.qcur.id);
+  sel.innerHTML=`<div class="selhead"><h2>${g}</h2><p><b class="pr">${price(g)}억</b> · ${tl}${S.cards[g]?` · <b style="color:var(--red)">${CARDS[S.cards[g]].trap?"함정":"호재"}: ${CARDS[S.cards[g]].name}</b>`:""}</p></div>${quizHTML(q,true)}
+  <p class="note">맞힌 조를 누르세요. 틀리면 같은 문제가 이 순서로 넘어갑니다.</p>
+  <div class="btns">${order.map((i,k)=>`<button class="tb" data-i="${i}" style="background:${S.teams[i].color}">${k+1}. ${esc(tn(i))}</button>`).join("")}</div>
+  <div class="btns"><button id="bCancel">선택 취소</button></div>`;
+  sel.querySelectorAll(".tb").forEach(b=>b.onclick=()=>buy(g,+b.dataset.i));
+  $("bCancel").onclick=()=>{push(`${g} 선택 취소`);S.sel=null;save();render()};
+  if($("bGo"))$("bGo").onclick=()=>startTimer("퀴즈 시작");if($("bRe"))$("bRe").onclick=()=>startTimer("타이머 다시 시작");if($("bAns"))$("bAns").onclick=()=>{push(S.qcur.show?"큰 화면 정답 가리기":"큰 화면 정답 공개");S.qcur.show=!S.qcur.show;save();render()};$("bSkip").onclick=()=>nextQ(g,"다음 문제로 교체")}
+
+const TUT=[
+ {t:"서울 아파트 땅따먹기",s:"서울 25개 구의 아파트를 퀴즈로 사 모아요. 게임이 끝났을 때 자산이 가장 많은 조가 우승!",a:"fill"},
+ {t:"1. 차례가 오면 구를 골라요",s:"조마다 돌아가며 아직 아무도 안 산 구를 하나 고릅니다. 고른 구는 지도에서 빨갛게 깜빡여요.",a:"pick"},
+ {t:"2. 5초 안에 퀴즈를 맞혀요",s:"넌센스 · 초성 · 부동산 퀴즈 중 하나가 나와요. 진행자가 퀴즈를 시작하면 5초 타이머가 돌아갑니다.",a:"quiz"},
+ {t:"3. 틀리면 다음 조에게 기회가!",s:"고른 조가 틀리면 같은 문제가 다음 조로 넘어가요. 먼저 맞힌 조가 그 집을 삽니다.",n:"※ 아무 조도 맞히지 못하면 같은 구에서 다음 문제로 넘어가요.",a:"pass"},
+ {t:"4. 집값은 사야 공개돼요",s:"업무지구 3곳이 랜덤으로 정해져 있어요. 정답을 맞혀야 알 수 있어요! 업무지구는 가장 비싸고, 바로 옆 구가 그다음, 나머지는 가장 싸요.",a:"price"},
+ {t:"5. 숨은 카드를 조심하세요",s:"어떤 구에는 카드가 숨어 있어요. 함정 카드는 세금·압류로 점수를 깎고, 호재 카드는 보너스를 줘요.",a:"cards"},
+ {t:"6. 점수 계산과 우승",s:"가진 집값을 모두 더하고, 낸 세금은 빼고, 받은 보너스는 더해요. 가장 높은 조가 우승! 동점이면 퀴즈 한 문제로 결판.",a:"score"}];
+function miniMap(fn,last){const L=last?[...NAMES.filter(g=>g!==last),last]:NAMES;return `<svg class="mini" viewBox="0 0 1000 823">${L.map((g,i)=>`<path d="${GEO[g].d}" ${fn(g,i)}/>`).join("")}</svg>`}
+function tutArt(a){const P=S.prices||{A:30,B:20,C:10},sec=S.qsec||5;
+  if(a==="fill"){const order=shuffle(NAMES);return miniMap((g,i)=>`class="mf" style="--c:${COLORS[order.indexOf(g)%4]};animation-delay:${(order.indexOf(g)*0.18).toFixed(2)}s"`)}
+  if(a==="pick")return `<div class="artrow">${miniMap(g=>g==="성동구"?'class="mp on"':'class="mp"',"성동구")}<div class="turnchip"><span class="chip" style="background:${COLORS[0]}"></span>1조 차례</div></div>`;
+  if(a==="quiz")return `<div class="tq"><div class="tqt"><span>넌센스</span><span>초성</span><span>부동산</span></div><div class="tqq">소가 웃으면?</div><div class="tbar"><i style="animation-duration:${sec}s"></i></div><div class="tqs">${sec}초!</div></div>`;
+  if(a==="pass")return `<div class="tpass">${[0,1,2,3].map(i=>`<div class="tp" style="--c:${COLORS[i]}"><b>${i+1}조</b><span class="x x${i}">${i<2?"✕":i===2?"정답!":""}</span></div>`).join("")}<div class="tok"></div></div>`;
+  if(a==="price")return `<div class="tflip">${[["A","업무지구","★"],["B","바로 옆 구",""],["C","나머지 구",""]].map(([k,l,st],i)=>`<div class="fc" style="animation-delay:${0.6+i*0.6}s"><div class="ff">?</div><div class="fb t${k}"><small>${st}${l}</small><b>${P[k]}억</b></div></div>`).join("")}</div>`;
+  if(a==="cards")return `<div class="tflip">${[["t","함정","세금 폭탄","−5억"],["t","함정","압류","가장 비싼 집 잃음"],["b","호재","재건축 확정","+10억"]].map(([k,l,n,e],i)=>`<div class="fc" style="animation-delay:${0.6+i*0.7}s"><div class="ff">?</div><div class="fb c${k}"><small>${l} 카드</small><b class="cn">${n}</b><em>${e}</em></div></div>`).join("")}</div>`;
+  if(a==="score")return `<div class="tsc"><div class="eq"><span class="e1">집값 합계<b>${P.A+P.B+P.C}억</b></span><span class="op">−</span><span class="e2">세금<b>5억</b></span><span class="op">+</span><span class="e3">보너스<b>10억</b></span><span class="op">=</span><span class="e4">내 점수<b>${P.A+P.B+P.C+5}억</b></span></div><div class="crown">점수 1등 조 우승!</div></div>`;
+  return ""}
+let lastTut=null;
+function renderTut(){const ov=$("tut"),i=S.tut;
+  if(host||i==null){ov.classList.remove("on");lastTut=null;return}
+  if(lastTut===i)return;lastTut=i;const sec=S.qsec||5,fx=x=>x.replace(/5초/g,sec+"초").replace("업무지구 3곳",`업무지구 ${S.bizN||3}곳`),st={...TUT[i],t:fx(TUT[i].t),s:fx(TUT[i].s)};
+  ov.innerHTML=`<div class="tutbox"><div class="tuthead"><span>게임 방법 ${i+1} / ${TUT.length}</span><div class="dots">${TUT.map((_,k)=>`<i class="${k===i?"on":k<i?"done":""}"></i>`).join("")}</div></div>
+   <div class="tutart">${tutArt(st.a)}</div><h2>${st.t}</h2><p>${st.s.split(/(?<=[.!?])\s+/).join("<br>")}</p>${st.n?`<p class="tutnote">${st.n}</p>`:""}
+   <div class="btns tutbtn"><button id="tPrev"${i?"":" disabled"}>◀ 이전</button><button class="pri" id="tNext">${i<TUT.length-1?"다음 ▶":"게임 시작하기!"}</button></div></div>`;
+  ov.classList.add("on");$("tPrev").onclick=()=>tutGo(-1);$("tNext").onclick=()=>tutGo(1)}
+function tutGo(d){if(S.tut==null)return;const n=S.tut+d;S.tut=n<0?0:n>=TUT.length?null:n;save();render()}
+function tutHTML(){const on=S.tut!=null;return `<div class="card tutc"><h2>룰 설명 (큰 화면)</h2>${on?`<p><b>${S.tut+1} / ${TUT.length} · ${TUT[S.tut].t}</b></p><div class="btns"><button id="hPrev"${S.tut?"":" disabled"}>◀ 이전</button><button class="pri" id="hNext">${S.tut<TUT.length-1?"다음 ▶":"설명 끝내기"}</button><button id="hStop">닫기</button></div>`:`<p class="note">게임 시작 전에 큰 화면에서 애니메이션으로 규칙을 보여줘요. 관객 화면에서 직접 넘겨도 되고, 여기서 넘겨도 돼요.</p><div class="btns"><button class="pri" id="hTut">룰 설명 시작</button></div>`}</div>`}
+function bindTut(){if($("hTut"))$("hTut").onclick=()=>{S.tut=0;save();render()};if($("hPrev"))$("hPrev").onclick=()=>tutGo(-1);if($("hNext"))$("hNext").onclick=()=>tutGo(1);if($("hStop"))$("hStop").onclick=()=>{S.tut=null;save();render()}}
+function renderScreen(){
+  if(S.phase==="setup"){const n=S.teamN;
+    $("side").innerHTML=`<div class="card turn"><div class="sub" style="color:inherit;opacity:.7">서울 아파트 땅따먹기</div><div class="big">${S.drawing?"업무지구 추첨 중…":S.biz.length?"추첨 완료!":"곧 시작합니다"}</div></div>
+    <div class="card"><h2>참가 조</h2>${Array.from({length:n},(_,i)=>`<div class="rank"><div class="n">${i+1}</div><div class="nm"><span class="chip" style="background:${COLORS[i]}"></span>${esc((S.names[i]||"").trim()||i+1+"조")}</div><div></div></div>`).join("")}</div>
+    <div class="card"><h2>규칙 한눈에</h2><ul class="rules"><li>차례인 조가 자치구를 고르고 문제를 풀어요. 문제가 뜨면 ${S.qsec||5}초 안에 답해야 해요!</li><li>맞히면 그 집을 사고, 틀리면 다음 조에게 같은 문제가 넘어가요.</li><li>집값은 사기 전까지 비밀! 업무지구는 ${S.prices.A}억, 바로 옆은 ${S.prices.B}억, 나머지는 ${S.prices.C}억.</li><li>어떤 구에는 함정·호재 카드가 숨어 있어요.</li></ul></div>`;return}
+  const cur=S.teams[S.turn],g=S.sel;let selH="";
+  if(g&&S.phase==="play"){const o=S.owner[g];
+    if(isLock(g))selH=`<div class="card sel-panel"><h2>${g}</h2><p><b class="pr">압류</b> · 아무도 살 수 없는 구예요.</p></div>`;
+    else if(o!=null)selH=`<div class="card sel-panel"><h2>${g}</h2><p><b class="pr">${price(g)}억</b> · 주인 <b>${esc(tn(o))}</b></p></div>`;
+    else if(S.qcur&&S.qcur.g===g){const q=QZ.find(x=>x.id===S.qcur.id),order=S.teams.map((_,k)=>(S.turn+k)%S.teams.length);
+      selH=`<div class="card sel-panel"><div class="selhead"><h2>${g}</h2><p><b class="pr">?억</b> · 맞히면 공개</p></div>${quizHTML(q,false)}<p class="order">도전 순서 ${order.map((i,k)=>`<span style="background:${S.teams[i].color}">${k+1}. ${esc(tn(i))}</span>`).join("")}</p></div>`}}
+  $("side").innerHTML=`<div class="card turn"><div class="sub" style="color:inherit;opacity:.7">${S.phase==="end"?"게임 종료 · 숨겨진 집값 모두 공개":"지금 차례"}</div><div class="big">${S.phase==="end"?"최종 결과":`<span class="chip" style="background:${cur.color};width:22px;height:22px"></span>${esc(cur.name)}`}</div></div>
+  ${selH}<div class="card"><h2>실시간 순위</h2>${rankHTML()}</div>${deckHTML(false)}${logHTML(5)}`}
+function flashLoop(){if(!S.drawing){flashT=null;flash=null;drawMap();return}flash=NAMES[Math.floor(Math.random()*25)];drawMap();flashT=setTimeout(flashLoop,90)}
+
+function renderPop(){const ov=$("ov"),m=(S.pop||[])[0];
+  if(host||!m){ov.classList.remove("on");ov.querySelectorAll(".cf").forEach(x=>x.remove());lastPop=0;return}
+  const key=m.id+":"+(S.popInfo?1:0)+":"+S.pop.length;if(key===lastPop)return;const isNew=String(lastPop).split(":")[0]!==String(m.id);lastPop=key;if(isNew)ov.querySelectorAll(".cf").forEach(x=>x.remove());
+  const md=$("modal");md.className="modal "+(m.cls||"");md.style.borderColor=m.color||"";const more=S.pop.length>1,il=infoLabel(m);
+  md.innerHTML=m.html+(S.popInfo?infoHTML(m):"")+`<div class="btns popbtn">${il?`<button id="scrInfo">${S.popInfo?"설명 닫기":il}</button>`:""}<button class="pri" id="scrNext">${more?"다음 ▶":"닫기"}</button></div>`;ov.classList.add("on");$("scrNext").onclick=popNext;if($("scrInfo"))$("scrInfo").onclick=toggleInfo;
+  if(isNew&&m.confetti&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const cs=[m.color,"#d9381e","#f2b705","#ffffff"];
+    for(let k=0;k<70;k++){const s=document.createElement("i");s.className="cf";s.style.cssText=`left:${Math.random()*100}%;background:${cs[k%4]};animation-delay:${Math.random()*.6}s;animation-duration:${1.6+Math.random()*1.4}s;transform:rotate(${Math.random()*360}deg)`;ov.appendChild(s)}}}
+function popNext(){if(!S.pop.length)return;S.pop.shift();S.popInfo=false;save();render()}
+function toggleInfo(){S.popInfo=!S.popInfo;save();render()}
+function infoLabel(m){return m.gu&&INFO.gu[m.gu]?"지역 정보":m.card&&INFO.card[m.card]?"쉬운 설명":""}
+function infoHTML(m){if(m.gu&&INFO.gu[m.gu]){const [z,sp,d]=INFO.gu[m.gu];return `<div class="info"><div class="kind">${m.gu} · ${z}권</div><h3>${sp}</h3><p>${d}</p></div>`}
+  if(m.card&&INFO.card[m.card]){const [w,d]=INFO.card[m.card];return `<div class="info"><div class="kind">쉬운 설명 · ${w}</div><p>${d}</p></div>`}return ""}
+
+function draw(){if(S.drawing)return;push(S.biz.length?"업무지구 다시 추첨":"업무지구 추첨");const fin=pick(),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let k=reduce?0:18;
+  S.biz=[];S.drawing=true;save();render();
+  const step=()=>{if(k-->0){flash=NAMES[Math.floor(Math.random()*25)];drawMap();setTimeout(step,90)}else{flash=null;S.biz=fin;S.drawing=false;placeCards();save();render()}};step()}
+function start(){push("게임 시작");S.teams=Array.from({length:S.teamN},(_,i)=>({name:(S.names[i]||"").trim()||i+1+"조",color:COLORS[i],tax:0,bonus:0,skip:false}));
+  if(!Object.keys(S.cards).length&&S.trapN+S.bonusN)placeCards();S.owner={};S.locked={};S.turn=0;S.log=[];S.sel=null;S.used={};S.qcur=null;S.pop=[];
+  log("게임 시작");S.phase="play";save();render()}
+
+function chooser(show){$("pick").classList.toggle("on",show)}
+function setMode(m){MODE=m;host=m==="host";try{sessionStorage.setItem("ttang-mode",m)}catch(e){}try{history.replaceState(null,"","#"+m)}catch(e){}chooser(false);lastPop=0;render();if(!host)beat()}
+$("pkHost").onclick=()=>setMode("host");$("pkScreen").onclick=()=>setMode("screen");
+function beat(){if(host)return;try{localStorage.setItem(KEY+"-ping",String(Date.now()))}catch(e){}}
+setInterval(()=>{if(MODE==="screen")beat();if(host)syncLabel()},2500);
+addEventListener("storage",e=>{if(e.key===KEY+"-ping"){ping=Date.now();syncLabel();return}
+  if(e.key===KEY&&e.newValue){const s=load(e.newValue);if(s){S=s;render()}}});
+$("map").addEventListener("click",e=>{if(!host)return;const g=e.target.closest(".gu")?.dataset.g;if(g&&S.phase==="play"){push(S.sel===g?`${g} 선택 해제`:`${g} 선택`);S.sel=S.sel===g?null:g;save();render();$("sel").scrollIntoView({block:"nearest",behavior:"smooth"})}});
+addEventListener("keydown",e=>{if(!host&&S.tut!=null){if(e.key==="ArrowRight"||e.key===" "||e.key==="Enter"){e.preventDefault();tutGo(1)}else if(e.key==="ArrowLeft")tutGo(-1);return}if(!host){if((e.key==="Escape"||e.key==="Enter"||e.key===" ")&&S.pop&&S.pop.length){e.preventDefault();popNext()}return}const tg=e.target.tagName;if((e.ctrlKey||e.metaKey)&&!/INPUT|SELECT|TEXTAREA/.test(tg)){const k=e.key.toLowerCase();if(k==="z"&&!e.shiftKey){e.preventDefault();undo();return}if((k==="z"&&e.shiftKey)||k==="y"){e.preventDefault();redo();return}}if(e.key==="Escape"&&S.pop&&S.pop.length)popNext()});
+host=MODE==="host";
+if(MODE==="host"||MODE==="screen"){render();if(!host)beat()}else{render();chooser(true)}
+
+}
+</script>
+</body>
+</html>
