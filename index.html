@@ -39,6 +39,9 @@ main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;
 .seli{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;pointer-events:none;opacity:.9}
 @keyframes selpulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.3}}@keyframes selfill{0%,100%{opacity:.18}50%{opacity:.04}}
 .gu.flash{fill:var(--red)!important}
+#map.drawing .gu{transition:none}#map.drawing .gu.flash{fill:#ff5a3c!important;filter:drop-shadow(0 0 10px #ff5a3c)}
+body.screen .gu{cursor:default}body.screen .gu:hover{filter:none}
+.map{position:relative}#drawBan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);font:400 clamp(28px,4vh,52px)/1.2 "Black Han Sans";padding:2vh 3vw;border-radius:18px;text-align:center;transition:.25s}#drawBan.on{opacity:.94;transform:translate(-50%,-50%) scale(1)}#drawBan small{display:block;font:700 clamp(14px,1.8vh,20px) "Gothic A1";opacity:.8;margin-top:6px}
 .lbl{font:800 17px "Gothic A1",sans-serif;text-anchor:middle;pointer-events:none;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}.lbl.own{stroke:rgb(0 0 0/.35);stroke-width:3px}
 .lbl.own{fill:#fff}.lbl .p{font-weight:600;font-size:15px}.star{fill:var(--red);font-size:22px}
 .hid rect{stroke:#fff;stroke-width:2}.hid text{font:800 16px "Gothic A1",sans-serif;text-anchor:middle;pointer-events:none}.hid{pointer-events:none}
@@ -340,7 +343,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function fresh(){return{phase:"setup",teamN:4,names:[],biz:[],bizN:3,noAdj:true,prices:{A:30,B:20,C:10},trapN:4,bonusN:4,teams:[],owner:{},locked:{},cards:{},turn:0,log:[],sel:null,used:{},qoff:{},qcur:null,pop:[],popN:0,drawing:false}}
 function load(raw){try{const s=JSON.parse(raw);if(!s||!s.phase)return null;s.locked=s.locked||{};s.used=s.used||{};s.qoff=s.qoff||{};s.pop=s.pop||[];s.popN=s.popN||0;if(s.trapN>4){s.trapN=4;s.bonusN=4}const mp={loan:"boyu",rate:"seize",freeze:"school",rent:"school"};for(const g in s.cards)s.cards[g]=mp[s.cards[g]]||s.cards[g];return s}catch(e){return null}}
-let S=fresh(),H=[],RD=[],flash=null,newArm=0,MODE=null,host=false,lastPop=0,flashT=null,ping=0;
+let S=fresh(),H=[],RD=[],flash=[],newArm=0,MODE=null,host=false,lastPop=0,flashT=null,ping=0;
 try{S=load(localStorage.getItem(KEY))||S}catch(e){}
 try{const u=JSON.parse(localStorage.getItem(KEY+"-undo"));if(u&&Array.isArray(u.H)&&u.H.every(x=>x&&x.s)){H=u.H;RD=u.RD||[]}}catch(e){}
 try{MODE=sessionStorage.getItem("ttang-mode")}catch(e){}
@@ -429,8 +432,8 @@ function drawMap(){
   D=dist();const sv=$("map");let p="",l="";
   for(const g of NAMES){const o=S.owner[g],lk=isLock(g),vis=host||o!=null||lk||S.phase==="end",t=vis?tier(g):null;
     const fill=lk?"#3a3a40":o!=null?S.teams[o].color:t?`var(--t${t})`:"var(--tH)";
-    p+=`<path class="gu${S.sel===g?" sel":""}${flash===g?" flash":""}" data-g="${g}" d="${GEO[g].d}" style="fill:${fill}"><title>${g}</title></path>`;
-    const {cx,cy}=GEO[g],own=o!=null||lk||flash===g;
+    p+=`<path class="gu${S.sel===g?" sel":""}${flash.includes(g)?" flash":""}" data-g="${g}" d="${GEO[g].d}" style="fill:${fill}"><title>${g}</title></path>`;
+    const {cx,cy}=GEO[g],own=o!=null||lk||flash.includes(g);
     l+=`<text class="lbl${own?" own":""}" x="${cx}" y="${t==="A"?cy-12:cy-3}">${t==="A"?`<tspan class="star" x="${cx}">★</tspan><tspan x="${cx}" dy="20">`:"<tspan>"}${g==="중구"?g:g.replace(/구$/,"")}</tspan><tspan class="p" x="${cx}" dy="19">${lk?"압류":t?price(g)+"억":"?"}</tspan></text>`;
     if(host&&S.cards[g]){const tr=CARDS[S.cards[g]].trap,oy=tier(g)==="A"?16:0;l+=`<g class="hid"><rect x="${cx-30}" y="${cy-58-oy}" width="60" height="28" rx="14" fill="${tr?"#d9381e":"#f2b705"}"/><text x="${cx}" y="${cy-38-oy}" fill="${tr?"#fff":"#17171a"}">${tr?"함정":"호재"}</text></g>`}}
   const so=S.sel&&GEO[S.sel]?`<path class="self" d="${GEO[S.sel].d}"/><path class="selo" d="${GEO[S.sel].d}"/><path class="seli" d="${GEO[S.sel].d}"/>`:"";
@@ -591,7 +594,10 @@ function renderScreen(){
   $("side").innerHTML=`<div class="scr"><div class="strip"><div class="sturn"><span>${S.phase==="end"?"게임 종료":"지금 차례"}</span><b>${S.phase==="end"?"최종 결과":`<i class="chip" style="background:${cur.color}"></i>${esc(cur.name)}`}</b></div>
    <div class="sleft"><span>게임 종료까지 남은 집</span><b>업무지구 <em>${ca}</em> · 인접 구 <em>${cb}</em></b></div></div>
    ${selH||rulesMini()}${rankMini()}${deckMini()}</div>`}
-function flashLoop(){if(!S.drawing){flashT=null;flash=null;drawMap();return}flash=NAMES[Math.floor(Math.random()*25)];drawMap();flashT=setTimeout(flashLoop,90)}
+function drawBanner(m){let b=$("drawBan");if(!b){b=document.createElement("div");b.id="drawBan";document.querySelector(".map").appendChild(b)}b.innerHTML=m||"";b.className=m?"on":""}
+function flashLoop(){if(!S.drawing){flashT=null;flash=NAMES.slice();$("map").classList.add("drawing");drawMap();drawBanner("추첨 완료!<small>업무지구는 비밀이에요</small>");
+    setTimeout(()=>{flash=[];drawMap();$("map").classList.remove("drawing")},350);setTimeout(()=>drawBanner(""),3200);return}
+  $("map").classList.add("drawing");drawBanner("업무지구 추첨 중…");flash=shuffle(NAMES).slice(0,3);drawMap();flashT=setTimeout(flashLoop,110)}
 
 function renderPop(){const ov=$("ov"),m=(S.pop||[])[0];
   if(host||!m){ov.classList.remove("on");ov.querySelectorAll(".cf").forEach(x=>x.remove());lastPop=0;return}
@@ -608,7 +614,7 @@ function infoHTML(m){if(m.gu&&INFO.gu[m.gu]){const [z,sp,d]=INFO.gu[m.gu];return
 
 function draw(){if(S.drawing)return;push(S.biz.length?"업무지구 다시 추첨":"업무지구 추첨");const fin=pick(),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;let k=reduce?0:18;
   S.biz=[];S.drawing=true;save();render();
-  const step=()=>{if(k-->0){flash=NAMES[Math.floor(Math.random()*25)];drawMap();setTimeout(step,90)}else{flash=null;S.biz=fin;S.drawing=false;placeCards();save();render()}};step()}
+  const step=()=>{if(k-->0){flash=shuffle(NAMES).slice(0,3);drawMap();setTimeout(step,110)}else{flash=[];S.biz=fin;S.drawing=false;placeCards();save();render()}};step()}
 function start(){push("게임 시작");S.teams=Array.from({length:S.teamN},(_,i)=>({name:(S.names[i]||"").trim()||i+1+"조",color:COLORS[i],tax:0,bonus:0,skip:false}));
   if(!Object.keys(S.cards).length&&S.trapN+S.bonusN)placeCards();S.owner={};S.locked={};S.turn=0;S.log=[];S.sel=null;S.used={};S.qcur=null;S.pop=[];
   log("게임 시작");S.phase="play";save();render()}
