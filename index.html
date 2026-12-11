@@ -236,15 +236,15 @@ const ADJ={"도봉구":["노원구","강북구"],"노원구":["도봉구","강�
 const NAMES=Object.keys(ADJ);
 const COLORS=["#1c7ed6","#f08c00","#2b8a3e","#7048e8","#c2255c","#0b7285","#5c940d","#495057"];
 const CARDS={
- jongbu:{trap:1,name:"종부세 폭탄",desc:"집 2채 이상 가진 조는 모두 세금 5억을 낸다."},
- chwideuk:{trap:1,name:"취득세 폭탄",desc:"이 집을 산 조가 세금 5억을 낸다."},
- boyu:{trap:1,name:"보유세 폭탄",desc:"이 집을 산 조는 가진 집 1채당 세금 5억을 낸다."},
- seize:{trap:1,name:"압류",desc:"점수 1등 조는 가장 비싼 집 1채를 압류당한다. 그 구는 게임 끝까지 아무도 살 수 없다."},
- gtx:{trap:0,name:"GTX 개통",desc:"이 집을 산 조가 보너스 5억을 받는다."},
- rebuild:{trap:0,name:"재건축 확정",desc:"이 집을 산 조가 보너스 10억을 받는다."},
- school:{trap:0,name:"학군지 프리미엄",desc:"이 집을 산 조가 보너스 5억을 받는다."},
- first:{trap:0,name:"첫 집 혜택",desc:"생애최초 특례! 점수 꼴등 조가 보너스 10억을 받는다."}};
-const TRAPS=["jongbu","chwideuk","boyu","seize"],BONUS=["gtx","rebuild","school","first"];
+ sink:{trap:1,name:"씽크홀 발생",desc:"이 집 아래 땅이 꺼졌어요! 이 집의 가격이 10억 떨어져요. (0억 아래로는 안 떨어져요)"},
+ chwideuk:{trap:1,name:"취득세 폭탄",desc:"이 집을 산 조가 세금 10억을 내요."},
+ boyu:{trap:1,name:"보유세 폭탄",desc:"집을 2채 이상 가진 조는 모두, 가진 집 1채당 세금 5억을 내요."},
+ seize:{trap:1,name:"압류",desc:"점수 1등 조는 가장 비싼 집 1채를 압류당해요. 그 구는 게임 끝까지 아무도 살 수 없어요."},
+ gtx:{trap:0,name:"GTX 개통",desc:"이 집을 산 조가 보너스 10억을 받아요."},
+ rebuild:{trap:0,name:"재건축 확정",desc:"이 집을 산 조가 보너스 10억을 받아요."},
+ unify:{trap:0,name:"남북 통일",desc:"남북 통일 소식에 이 집의 가격이 10억 올라요!"},
+ first:{trap:0,name:"첫 집 혜택",desc:"생애최초 특례! 점수 꼴등 조가 보너스 10억을 받아요."}};
+const TRAPS=["sink","chwideuk","boyu","seize"],BONUS=["gtx","rebuild","unify","first"];
 const KEY="seoul-ttang-v1";
 const QZ=[
 {"id":"C1","lv":"C","type":"넌센스","q":"소가 웃으면?","a":"우하하"},
@@ -299,50 +299,173 @@ const QZ=[
 {"id":"A6","lv":"A","type":"부동산","q":"집값 대비 대출받을 수 있는 비율을 뜻하는 말은?","opts":["DSR","LTV","DTI","PIR"],"a":"② LTV (주택담보대출비율)"}
 ]
 ;const INFO={
-"gu":{
-"종로구":["도심","광화문 · 경복궁 · 북촌한옥마을","서울의 옛 중심이자 광화문 일대 업무지구(CBD)가 있는 곳이에요. 궁궐과 한옥마을이 많아 관광객도 많아요."],
-"중구":["도심","명동 · 시청 · 을지로 · 남대문시장","시청과 은행 본점이 모인 서울 한복판 업무지구(CBD)예요. 사무실이 많고 아파트는 적은 편이에요."],
-"용산구":["도심","한남동 · 이촌동 · 이태원 · 용산역","한강변 고급 주거지와 이태원 상권이 있어요. 용산역 일대에 국제업무지구 개발이 추진되고 있어요."],
-"성동구":["동북","성수동 · 서울숲 · 왕십리","성수동 카페거리와 IT·스타트업 사무실이 많아 요즘 가장 뜨는 동네 중 하나예요. 서울숲과 한강이 가까워요."],
-"광진구":["동북","건대입구 · 어린이대공원 · 광장동","건대입구 상권과 어린이대공원이 있어요. 광장동은 한강변 조용한 주거지로 학군이 좋다고 알려져 있어요."],
-"동대문구":["동북","청량리역 · 경동시장 · 이문·휘경 뉴타운","청량리역은 여러 철도 노선이 지나는 교통 중심이에요. 청량리 초고층 개발과 이문·휘경 뉴타운으로 새 아파트가 늘고 있어요."],
-"중랑구":["동북","상봉역 · 면목동 · 망우산","상봉역에서 7호선·경의중앙선·경춘선을 갈아탈 수 있어요. 중랑천을 따라 주거지가 넓게 퍼져 있어요."],
-"성북구":["동북","길음뉴타운 · 고려대 · 성북동","고려대 등 대학이 많고 길음뉴타운에 아파트 단지가 모여 있어요. 성북동은 대사관저가 있는 전통 부촌이에요."],
-"강북구":["동북","미아동 · 수유동 · 우이동 북한산","북한산 아래 자연환경이 좋은 주거지예요. 미아뉴타운과 우이신설선 경전철이 있어요."],
-"도봉구":["동북","창동 · 쌍문동 · 도봉산","도봉산 아래 조용한 주거지예요. 창동역 일대에 공연장과 업무시설 개발이 추진되고 있어요."],
-"노원구":["동북","상계동 · 중계동 학원가 · 공릉동","상계·중계동에 대단지 아파트가 몰려 있는 베드타운이에요. 중계동 은행사거리 학원가가 유명하고, 오래된 단지들이 재건축을 준비하고 있어요."],
-"은평구":["서북","은평뉴타운 · 연신내 · 불광동","북한산 아래 은평뉴타운이 있는 주거지예요. 연신내역에 GTX-A가 다녀 서울역까지 빨리 갈 수 있어요."],
-"서대문구":["서북","신촌 · 연세대 · 이화여대 · 가재울뉴타운","신촌 대학가가 있는 젊은 동네예요. 가재울·북아현 뉴타운으로 새 아파트 단지가 들어섰어요."],
-"마포구":["서북","홍대 · 합정 · 상암DMC · 공덕","홍대 상권과 상암 디지털미디어시티(방송사 밀집)가 있어요. 공덕·아현 일대 대단지 아파트가 인기가 많아요."],
-"양천구":["서남","목동 신시가지 · 목동 학원가","목동 신시가지 아파트 1~14단지가 유명하고 재건축을 추진하고 있어요. 대치동과 함께 손꼽히는 학원가가 있어요."],
-"강서구":["서남","마곡지구 · 김포공항 · 발산","마곡지구에 대기업 연구소가 모인 R&D 단지가 있어요. 김포공항이 가깝고 9호선·공항철도가 지나요."],
-"구로구":["서남","구로디지털단지 · 신도림역 · 개봉동","G밸리(구로·가산디지털단지) 일부로 IT 회사가 많아요. 신도림역은 1·2호선 환승역이라 교통이 편해요."],
-"금천구":["서남","가산디지털단지 · 독산동 · 시흥동","가산디지털단지 IT 회사와 아울렛 상가가 모인 G밸리의 중심이에요. 서울 서남쪽 끝 경기도와 맞닿아 있어요."],
-"영등포구":["서남","여의도 · 영등포역 · 문래동","여의도는 국회와 증권사가 모인 금융 업무지구(YBD)예요. 영등포역 상권과 문래동 예술촌도 있어요."],
-"동작구":["서남","노량진 · 흑석뉴타운 · 사당 · 현충원","노량진 수산시장과 공무원 학원가가 유명해요. 한강변 흑석뉴타운과 국립서울현충원이 있어요."],
-"관악구":["서남","서울대 · 신림동 · 봉천동","서울대학교가 있고 1인 가구가 많은 동네예요. 신림선 경전철이 생겨 여의도 가기가 편해졌어요."],
-"서초구":["동남","반포 · 잠원 · 서초동 법조타운 · 양재","반포·잠원 한강변 고급 아파트가 유명해요. 법원과 검찰청이 모인 법조타운, 양재 R&D 지구가 있어요."],
-"강남구":["동남","테헤란로 · 대치동 · 압구정 · 개포","테헤란로 업무지구(GBD)와 대치동 학원가가 있는 대한민국 대표 부촌이에요. 압구정·개포 등 재건축 단지도 많아요."],
-"송파구":["동남","잠실 · 롯데월드타워 · 올림픽공원 · 문정","잠실 롯데월드타워와 올림픽공원이 있어요. 잠실 대단지 아파트와 헬리오시티 같은 대규모 단지가 많아요."],
-"강동구":["동남","고덕 · 둔촌 · 천호 · 암사","고덕·둔촌 재건축으로 새 아파트 대단지가 많이 생겼어요. 한강과 일자산 등 녹지가 가까운 주거지예요."]
+"gu": {
+"종로구": [
+"도심",
+"광화문 · 경복궁 · 북촌한옥마을",
+"서울의 옛 중심이자 광화문 일대 업무지구(CBD)가 있는 곳이에요. 궁궐과 한옥마을이 많아 관광객도 많아요."
+],
+"중구": [
+"도심",
+"명동 · 시청 · 을지로 · 남대문시장",
+"시청과 은행 본점이 모인 서울 한복판 업무지구(CBD)예요. 사무실이 많고 아파트는 적은 편이에요."
+],
+"용산구": [
+"도심",
+"한남동 · 이촌동 · 이태원 · 용산역",
+"한강변 고급 주거지와 이태원 상권이 있어요. 용산역 일대에 국제업무지구 개발이 추진되고 있어요."
+],
+"성동구": [
+"동북",
+"성수동 · 서울숲 · 왕십리",
+"성수동 카페거리와 IT·스타트업 사무실이 많아 요즘 가장 뜨는 동네 중 하나예요. 서울숲과 한강이 가까워요."
+],
+"광진구": [
+"동북",
+"건대입구 · 어린이대공원 · 광장동",
+"건대입구 상권과 어린이대공원이 있어요. 광장동은 한강변 조용한 주거지로 학군이 좋다고 알려져 있어요."
+],
+"동대문구": [
+"동북",
+"청량리역 · 경동시장 · 이문·휘경 뉴타운",
+"청량리역은 여러 철도 노선이 지나는 교통 중심이에요. 청량리 초고층 개발과 이문·휘경 뉴타운으로 새 아파트가 늘고 있어요."
+],
+"중랑구": [
+"동북",
+"상봉역 · 면목동 · 망우산",
+"상봉역에서 7호선·경의중앙선·경춘선을 갈아탈 수 있어요. 중랑천을 따라 주거지가 넓게 퍼져 있어요."
+],
+"성북구": [
+"동북",
+"길음뉴타운 · 고려대 · 성북동",
+"고려대 등 대학이 많고 길음뉴타운에 아파트 단지가 모여 있어요. 성북동은 대사관저가 있는 전통 부촌이에요."
+],
+"강북구": [
+"동북",
+"미아동 · 수유동 · 우이동 북한산",
+"북한산 아래 자연환경이 좋은 주거지예요. 미아뉴타운과 우이신설선 경전철이 있어요."
+],
+"도봉구": [
+"동북",
+"창동 · 쌍문동 · 도봉산",
+"도봉산 아래 조용한 주거지예요. 창동역 일대에 공연장과 업무시설 개발이 추진되고 있어요."
+],
+"노원구": [
+"동북",
+"상계동 · 중계동 학원가 · 공릉동",
+"상계·중계동에 대단지 아파트가 몰려 있는 베드타운이에요. 중계동 은행사거리 학원가가 유명하고, 오래된 단지들이 재건축을 준비하고 있어요."
+],
+"은평구": [
+"서북",
+"은평뉴타운 · 연신내 · 불광동",
+"북한산 아래 은평뉴타운이 있는 주거지예요. 연신내역에 GTX-A가 다녀 서울역까지 빨리 갈 수 있어요."
+],
+"서대문구": [
+"서북",
+"신촌 · 연세대 · 이화여대 · 가재울뉴타운",
+"신촌 대학가가 있는 젊은 동네예요. 가재울·북아현 뉴타운으로 새 아파트 단지가 들어섰어요."
+],
+"마포구": [
+"서북",
+"홍대 · 합정 · 상암DMC · 공덕",
+"홍대 상권과 상암 디지털미디어시티(방송사 밀집)가 있어요. 공덕·아현 일대 대단지 아파트가 인기가 많아요."
+],
+"양천구": [
+"서남",
+"목동 신시가지 · 목동 학원가",
+"목동 신시가지 아파트 1~14단지가 유명하고 재건축을 추진하고 있어요. 대치동과 함께 손꼽히는 학원가가 있어요."
+],
+"강서구": [
+"서남",
+"마곡지구 · 김포공항 · 발산",
+"마곡지구에 대기업 연구소가 모인 R&D 단지가 있어요. 김포공항이 가깝고 9호선·공항철도가 지나요."
+],
+"구로구": [
+"서남",
+"구로디지털단지 · 신도림역 · 개봉동",
+"G밸리(구로·가산디지털단지) 일부로 IT 회사가 많아요. 신도림역은 1·2호선 환승역이라 교통이 편해요."
+],
+"금천구": [
+"서남",
+"가산디지털단지 · 독산동 · 시흥동",
+"가산디지털단지 IT 회사와 아울렛 상가가 모인 G밸리의 중심이에요. 서울 서남쪽 끝 경기도와 맞닿아 있어요."
+],
+"영등포구": [
+"서남",
+"여의도 · 영등포역 · 문래동",
+"여의도는 국회와 증권사가 모인 금융 업무지구(YBD)예요. 영등포역 상권과 문래동 예술촌도 있어요."
+],
+"동작구": [
+"서남",
+"노량진 · 흑석뉴타운 · 사당 · 현충원",
+"노량진 수산시장과 공무원 학원가가 유명해요. 한강변 흑석뉴타운과 국립서울현충원이 있어요."
+],
+"관악구": [
+"서남",
+"서울대 · 신림동 · 봉천동",
+"서울대학교가 있고 1인 가구가 많은 동네예요. 신림선 경전철이 생겨 여의도 가기가 편해졌어요."
+],
+"서초구": [
+"동남",
+"반포 · 잠원 · 서초동 법조타운 · 양재",
+"반포·잠원 한강변 고급 아파트가 유명해요. 법원과 검찰청이 모인 법조타운, 양재 R&D 지구가 있어요."
+],
+"강남구": [
+"동남",
+"테헤란로 · 대치동 · 압구정 · 개포",
+"테헤란로 업무지구(GBD)와 대치동 학원가가 있는 대한민국 대표 부촌이에요. 압구정·개포 등 재건축 단지도 많아요."
+],
+"송파구": [
+"동남",
+"잠실 · 롯데월드타워 · 올림픽공원 · 문정",
+"잠실 롯데월드타워와 올림픽공원이 있어요. 잠실 대단지 아파트와 헬리오시티 같은 대규모 단지가 많아요."
+],
+"강동구": [
+"동남",
+"고덕 · 둔촌 · 천호 · 암사",
+"고덕·둔촌 재건축으로 새 아파트 대단지가 많이 생겼어요. 한강과 일자산 등 녹지가 가까운 주거지예요."
+]
 },
-"card":{
-"jongbu":["종합부동산세","비싼 집이나 여러 채의 집을 가진 사람에게 나라가 따로 더 걷는 세금이에요. 집이 많을수록, 비쌀수록 많이 내요. 매년 12월에 내요."],
-"chwideuk":["취득세","집을 살 때 딱 한 번 내는 세금이에요. 이미 집이 있는 사람이 또 사면 세율이 훨씬 높아져요(다주택자 중과)."],
-"boyu":["보유세","집을 갖고 있기만 해도 매년 내는 세금이에요. 재산세와 종부세를 합쳐서 부르는 말이라, 집이 많을수록 부담이 커져요."],
-"seize":["압류","세금이나 빚을 갚지 못하면 나라나 은행이 그 집을 마음대로 팔지 못하게 붙잡아 두는 거예요. 끝내 못 갚으면 경매로 넘어가 집을 잃을 수 있어요."],
-"gtx":["GTX","수도권광역급행철도예요. 경기도와 서울 중심을 아주 빠르게 잇는 지하 급행열차라, 역이 생기면 출퇴근이 편해져 집값에 호재가 돼요."],
-"rebuild":["재건축","낡은 아파트를 허물고 새 아파트로 다시 짓는 거예요. 확정되면 새 아파트가 된다는 기대감에 값이 오르는 경우가 많아요."],
-"school":["학군지","좋은 학교와 학원가가 가까운 동네예요. 자녀 교육 때문에 찾는 사람이 꾸준해서 집값이 잘 버텨요."],
-"first":["생애최초 특례","평생 처음 집을 사는 사람에게 대출을 더 해 주거나 취득세를 깎아 주는 혜택이에요."]
+"card": {
+"chwideuk": [
+"취득세",
+"집을 살 때 딱 한 번 내는 세금이에요. 이미 집이 있는 사람이 또 사면 세율이 훨씬 높아져요(다주택자 중과)."
+],
+"boyu": [
+"보유세",
+"집을 갖고 있기만 해도 매년 내는 세금이에요. 재산세와 종부세를 합쳐서 부르는 말이라, 집이 많을수록 부담이 커져요."
+],
+"seize": [
+"압류",
+"세금이나 빚을 갚지 못하면 나라나 은행이 그 집을 마음대로 팔지 못하게 붙잡아 두는 거예요. 끝내 못 갚으면 경매로 넘어가 집을 잃을 수 있어요."
+],
+"gtx": [
+"GTX",
+"수도권광역급행철도예요. 경기도와 서울 중심을 아주 빠르게 잇는 지하 급행열차라, 역이 생기면 출퇴근이 편해져 집값에 호재가 돼요."
+],
+"rebuild": [
+"재건축",
+"낡은 아파트를 허물고 새 아파트로 다시 짓는 거예요. 확정되면 새 아파트가 된다는 기대감에 값이 오르는 경우가 많아요."
+],
+"first": [
+"생애최초 특례",
+"평생 처음 집을 사는 사람에게 대출을 더 해 주거나 취득세를 깎아 주는 혜택이에요."
+],
+"sink": [
+"씽크홀",
+"땅속이 비어 있다가 갑자기 땅이 꺼지는 현상이에요. 근처 집은 안전 걱정 때문에 값이 떨어질 수 있어요."
+],
+"unify": [
+"남북 통일",
+"남한과 북한이 하나의 나라가 되는 거예요. 통일이 되면 교통과 개발 기대감에 집값이 오를 거라는 상상에서 나온 카드예요."
+]
 }
-}
-;const LV={A:"상",B:"중",C:"하"};
+};const LV={A:"상",B:"중",C:"하"};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
-function fresh(){return{phase:"setup",teamN:4,names:[],biz:[],bizN:3,noAdj:true,prices:{A:30,B:20,C:10},trapN:4,bonusN:4,teams:[],owner:{},locked:{},cards:{},turn:0,log:[],sel:null,used:{},qoff:{},qcur:null,pop:[],popN:0,drawing:false}}
-function load(raw){try{const s=JSON.parse(raw);if(!s||!s.phase)return null;s.locked=s.locked||{};s.used=s.used||{};s.qoff=s.qoff||{};s.pop=s.pop||[];s.popN=s.popN||0;if(s.trapN>4){s.trapN=4;s.bonusN=4}const mp={loan:"boyu",rate:"seize",freeze:"school",rent:"school"};for(const g in s.cards)s.cards[g]=mp[s.cards[g]]||s.cards[g];return s}catch(e){return null}}
+function fresh(){return{phase:"setup",teamN:4,names:[],biz:[],bizN:3,noAdj:true,prices:{A:30,B:20,C:10},trapN:4,bonusN:4,teams:[],owner:{},locked:{},cards:{},adj:{},turn:0,log:[],sel:null,used:{},qoff:{},qcur:null,pop:[],popN:0,drawing:false}}
+function load(raw){try{const s=JSON.parse(raw);if(!s||!s.phase)return null;s.locked=s.locked||{};s.used=s.used||{};s.qoff=s.qoff||{};s.pop=s.pop||[];s.popN=s.popN||0;if(s.trapN>4){s.trapN=4;s.bonusN=4}s.adj=s.adj||{};const mp={loan:"boyu",rate:"seize",freeze:"unify",rent:"unify",school:"unify",jongbu:"sink"};for(const g in s.cards)s.cards[g]=mp[s.cards[g]]||s.cards[g];if(s.deck)s.deck=s.deck.map(c=>mp[c]||c);if(s.revealed){const r={};for(const k in s.revealed)r[mp[k]||k]=s.revealed[k];s.revealed=r}return s}catch(e){return null}}
 let S=fresh(),H=[],RD=[],flash=[],newArm=0,MODE=null,host=false,lastPop=0,flashT=null,ping=0;
 try{S=load(localStorage.getItem(KEY))||S}catch(e){}
 try{const u=JSON.parse(localStorage.getItem(KEY+"-undo"));if(u&&Array.isArray(u.H)&&u.H.every(x=>x&&x.s)){H=u.H;RD=u.RD||[]}}catch(e){}
@@ -359,21 +482,21 @@ const log=m=>S.log.unshift(m);
 function dist(){const d={};S.biz.forEach(b=>d[b]=0);const q=[...S.biz];while(q.length){const x=q.shift();for(const n of ADJ[x])if(d[n]==null){d[n]=d[x]+1;q.push(n)}}return d}
 let D={};
 const tier=g=>!S.biz.length?null:D[g]===0?"A":D[g]===1?"B":"C";
-const price=g=>S.prices[tier(g)]||0;
+const price=g=>Math.max(0,(S.prices[tier(g)]||0)+((S.adj&&S.adj[g])||0));
 const owned=i=>NAMES.filter(g=>S.owner[g]===i);
 function stats(){return S.teams.map((t,i)=>{const hs=owned(i),house=hs.reduce((a,g)=>a+price(g),0);return{i,t,n:hs.length,house,score:house-t.tax+t.bonus}})}
 const tops=()=>{const st=stats(),m=Math.max(...st.map(s=>s.score));return st.filter(s=>s.score===m).map(s=>s.i)};
 const bottoms=()=>{const st=stats(),m=Math.min(...st.map(s=>s.score));return st.filter(s=>s.score===m).map(s=>s.i)};
 const tn=i=>S.teams[i].name;
 
-function applyCard(id,buyer){
-  const out=[],T=S.teams;
-  if(id==="jongbu")T.forEach((t,i)=>{if(owned(i).length>=2){t.tax+=5;out.push(`${tn(i)}: 세금 −5억`)}});
-  if(id==="chwideuk"){T[buyer].tax+=5;out.push(`${tn(buyer)}: 세금 −5억`)}
-  if(id==="boyu"){const n=owned(buyer).length;T[buyer].tax+=5*n;out.push(`${tn(buyer)}: 보유세 −${5*n}억 (${n}채 × 5억)`)}
+function applyCard(id,buyer,g){
+  const out=[],T=S.teams;S.adj=S.adj||{};
+  if(id==="sink"){const b=price(g);S.adj[g]=(S.adj[g]||0)-10;out.push(`${g} 집값 ${b}억 → ${price(g)}억 (${tn(buyer)} 자산 −${b-price(g)}억)`)}
+  if(id==="unify"){const b=price(g);S.adj[g]=(S.adj[g]||0)+10;out.push(`${g} 집값 ${b}억 → ${price(g)}억 (${tn(buyer)} 자산 +10억)`)}
+  if(id==="chwideuk"){T[buyer].tax+=10;out.push(`${tn(buyer)}: 세금 −10억`)}
+  if(id==="boyu")T.forEach((t,i)=>{const n=owned(i).length;if(n>=2){t.tax+=5*n;out.push(`${tn(i)}: 보유세 −${5*n}억 (${n}채 × 5억)`)}});
   if(id==="seize")tops().forEach(i=>{const hs=owned(i).sort((a,b)=>price(b)-price(a));if(hs.length){delete S.owner[hs[0]];S.locked[hs[0]]=i+1;const tt=T[i];tt.seized=(tt.seized||0)+price(hs[0]);(tt.seizedList=tt.seizedList||[]).push(hs[0]);out.push(`${tn(i)}: ${hs[0]}(${price(hs[0])}억) 압류 → 아무도 살 수 없음`)}});
-  if(id==="school"){T[buyer].bonus+=5;out.push(`${tn(buyer)}: 보너스 +5억`)}
-  if(id==="gtx"){T[buyer].bonus+=5;out.push(`${tn(buyer)}: 보너스 +5억`)}
+  if(id==="gtx"){T[buyer].bonus+=10;out.push(`${tn(buyer)}: 보너스 +10억`)}
   if(id==="rebuild"){T[buyer].bonus+=10;out.push(`${tn(buyer)}: 보너스 +10억`)}
   if(id==="first")bottoms().forEach(i=>{T[i].bonus+=10;out.push(`${tn(i)}: 보너스 +10억`)});
   if(!out.length)out.push("해당하는 조가 없어 아무 일도 일어나지 않았다.");
@@ -420,7 +543,7 @@ function buy(g,i){
   push(`${tn(i)} ${g} 매수`);const qa=S.qcur&&S.qcur.g===g?QZ.find(x=>x.id===S.qcur.id):null;if(qa)S.used[qa.id]=1;S.qcur=null;S.owner[g]=i;const pr=price(g),tl={A:"업무지구",B:"인접",C:"외곽"}[tier(g)];log(`${tn(i)} — ${g} 매수 (${pr}억)`);
   const st=stats().find(s=>s.i===i),c=S.cards[g];
   pop({title:`축하 — ${tn(i)} ${g} ${pr}억`,gu:g,cls:"win",color:S.teams[i].color,confetti:1,html:`<div class="kind">매수 성공 · ${tl}</div><h2>축하합니다!</h2>${qa?`<p class="note">정답: <b>${esc(qa.a)}</b></p>`:""}<p class="lead"><b>${esc(tn(i))}</b>가 <b>${g}</b> 아파트를 샀어요</p><div class="money"><span>이 집 가격</span><b>${pr}억</b></div><div class="money sm"><span>${esc(tn(i))} 총자산</span><b>${st.score}억</b><em>집 ${st.n}채</em></div>${c?`<p class="note warnline">이 구에 숨은 카드가 있어요!</p>`:""}`});
-  if(c){delete S.cards[g];S.revealed=S.revealed||{};const r=applyCard(c,i);S.revealed[c]={g,team:tn(i),r};log(`카드 「${CARDS[c].name}」: ${r.join(", ")}`);const k=CARDS[c];
+  if(c){delete S.cards[g];S.revealed=S.revealed||{};const r=applyCard(c,i,g);S.revealed[c]={g,team:tn(i),r};log(`카드 「${CARDS[c].name}」: ${r.join(", ")}`);const k=CARDS[c];
     pop({title:`${k.trap?"함정":"호재"} 카드 — ${k.name}`,card:c,cls:k.trap?"trap":"",html:`<div class="kind">${k.trap?"함정 카드":"호재 카드"} · ${g}</div><h2>${k.name}</h2><p>${k.desc}</p><ul>${r.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>`})}
   advance();S.sel=null;if(done())finish(true);save();render()}
 function pass(g){push(`${g} 유찰`);if(S.qcur&&S.qcur.g===g){S.used[S.qcur.id]=1;log(`정답은 「${QZ.find(x=>x.id===S.qcur.id).a}」`)}S.qcur=null;log(`${g} 유찰 — 모든 조 오답`);advance();S.sel=null;save();render()}
@@ -535,7 +658,7 @@ function tutArt(a){const P=S.prices||{A:30,B:20,C:10},sec=S.qsec||5;
   if(a==="quiz")return `<div class="tq"><div class="tqt"><span>넌센스</span><span>초성</span><span>부동산</span></div><div class="tqq">소가 웃으면?</div><div class="tbar"><i style="animation-duration:${sec}s"></i></div><div class="tqs">${sec}초!</div></div>`;
   if(a==="pass")return `<div class="tpass">${[0,1,2,3].map(i=>`<div class="tp" style="--c:${COLORS[i]}"><b>${i+1}조</b><span class="x x${i}">${i<2?"✕":i===2?"정답!":""}</span></div>`).join("")}<div class="tok"></div></div>`;
   if(a==="price")return `<div class="tflip">${[["A","업무지구","★"],["B","바로 옆 구",""],["C","나머지 구",""]].map(([k,l,st],i)=>`<div class="fc" style="animation-delay:${0.6+i*0.6}s"><div class="ff">?</div><div class="fb t${k}"><small>${st}${l}</small><b>${P[k]}억</b></div></div>`).join("")}</div>`;
-  if(a==="cards")return `<div class="tflip">${[["t","함정","세금 폭탄","−5억"],["t","함정","압류","가장 비싼 집 잃음"],["b","호재","재건축 확정","+10억"]].map(([k,l,n,e],i)=>`<div class="fc" style="animation-delay:${0.6+i*0.7}s"><div class="ff">?</div><div class="fb c${k}"><small>${l} 카드</small><b class="cn">${n}</b><em>${e}</em></div></div>`).join("")}</div>`;
+  if(a==="cards")return `<div class="tflip">${[["t","함정","씽크홀 발생","집값 −10억"],["t","함정","압류","가장 비싼 집 잃음"],["b","호재","남북 통일","집값 +10억"]].map(([k,l,n,e],i)=>`<div class="fc" style="animation-delay:${0.6+i*0.7}s"><div class="ff">?</div><div class="fb c${k}"><small>${l} 카드</small><b class="cn">${n}</b><em>${e}</em></div></div>`).join("")}</div>`;
   if(a==="end"){const ex=["종로구","강남구","구로구"],d={};ex.forEach(b=>d[b]=0);const q=[...ex];while(q.length){const x=q.shift();for(const n of ADJ[x])if(d[n]==null){d[n]=d[x]+1;q.push(n)}}
     const ab=NAMES.filter(g=>d[g]<=1).sort((x,y)=>d[x]-d[y]);
     return `<div class="endart">${miniMap(g=>{const k=ab.indexOf(g);return k<0?'class="ec"':`class="eab ${d[g]?"eb":"ea"}" style="--c:${COLORS[k%4]};animation-delay:${(0.6+k*0.22).toFixed(2)}s"`})}<div class="estamp" style="animation-delay:${(0.9+ab.length*0.22).toFixed(2)}s">게임 끝!</div><div class="elegend"><span><i class="lA"></i>업무지구</span><span><i class="lB"></i>인접한 구</span><span><i class="lC"></i>나머지 구 (안 팔려도 끝)</span><span class="ex">예시 지도</span></div></div>`}
@@ -616,7 +739,7 @@ function draw(){if(S.drawing)return;push(S.biz.length?"업무지구 다시 추�
   S.biz=[];S.drawing=true;save();render();
   const step=()=>{if(k-->0){flash=shuffle(NAMES).slice(0,3);drawMap();setTimeout(step,110)}else{flash=[];S.biz=fin;S.drawing=false;placeCards();save();render()}};step()}
 function start(){push("게임 시작");S.teams=Array.from({length:S.teamN},(_,i)=>({name:(S.names[i]||"").trim()||i+1+"조",color:COLORS[i],tax:0,bonus:0,skip:false}));
-  if(!Object.keys(S.cards).length&&S.trapN+S.bonusN)placeCards();S.owner={};S.locked={};S.turn=0;S.log=[];S.sel=null;S.used={};S.qcur=null;S.pop=[];
+  if(!Object.keys(S.cards).length&&S.trapN+S.bonusN)placeCards();S.owner={};S.locked={};S.adj={};S.turn=0;S.log=[];S.sel=null;S.used={};S.qcur=null;S.pop=[];
   log("게임 시작");S.phase="play";save();render()}
 
 function chooser(show){$("pick").classList.toggle("on",show)}
