@@ -177,6 +177,18 @@ body.screen .qq{font-size:clamp(26px,2.5vw,42px)}body.screen .qo{font-size:clamp
 body.screen .rank .sc{font-size:36px}body.screen .rank .nm{font-size:21px}body.screen .rules{font-size:19px}
 #pick .modal{text-align:left}#pick h2{font-size:clamp(28px,4vw,40px)}#pick .opt{display:grid;gap:10px;margin-top:16px}#pick .opt button{min-height:64px;font-size:18px;text-align:left;padding:10px 18px}#pick .opt small{display:block;font-weight:400;font-size:14px;color:var(--mute)}#pick ol{padding-left:20px;font-size:15px}
 
+/* 관객 화면 팝업 글씨 키우기 */
+body.screen .modal{max-width:min(820px,92vw);padding:clamp(24px,3.5vh,44px)}
+body.screen .modal .kind{font-size:clamp(16px,2vh,22px)}
+body.screen .modal h2{font-size:clamp(44px,7vh,84px)}
+body.screen .modal p{font-size:clamp(18px,2.4vh,28px);line-height:1.5}
+body.screen .modal ul{font-size:clamp(18px,2.4vh,28px)}
+body.screen .modal .lead{font-size:clamp(22px,3vh,34px)}
+body.screen .modal .note{font-size:clamp(16px,2.2vh,26px)}
+body.screen .modal .warnline{font-size:clamp(20px,2.8vh,32px)}
+body.screen .money span{font-size:clamp(15px,1.9vh,22px)}body.screen .money b{font-size:clamp(56px,9vh,104px)}body.screen .money.sm b{font-size:clamp(36px,5vh,56px)}body.screen .money em{font-size:clamp(14px,1.8vh,20px)}
+body.screen .info h3{font-size:clamp(20px,2.6vh,30px)}body.screen .info p{font-size:clamp(20px,2.6vh,30px)}
+body.screen .popbtn button{min-height:56px;font-size:clamp(18px,2.2vh,24px)}
 /* 관객 화면: 한 화면에 모두 */
 body.screen{height:100vh;overflow:hidden}
 body.screen header{padding:8px 2vw;border-bottom-width:2px}body.screen h1{font-size:clamp(24px,2.6vh,36px)}body.screen .sub{font-size:13px}
@@ -199,7 +211,7 @@ body.screen .side{height:100%;min-height:0;overflow:hidden}
 .rk{display:grid;gap:.4vh}.rk.two{grid-template-columns:1fr 1fr;column-gap:1vw}
 .rr{display:grid;grid-template-columns:1.4em minmax(0,1.3fr) minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:.45vh 0;border-top:1px solid var(--line)}.rk.two .rr{grid-template-columns:1.4em minmax(0,1fr) auto}.rk.two .rbar{display:none}.rk.two .rst{display:block;margin-left:0;font-size:clamp(11px,1.45vh,16px)}.rr:first-child{border:0}
 .rn{font:400 clamp(16px,2.2vh,26px) "Black Han Sans";color:var(--mute)}.rr.top .rn{color:var(--red)}
-.rnm{font-weight:800;font-size:clamp(15px,2.2vh,24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rst{display:inline;margin-left:.9em;font-weight:600;font-size:clamp(12px,1.65vh,19px);color:var(--mute);margin-top:1px}.rst>span{margin-right:.9em}.rst b{color:var(--ink);font-weight:800}.rst b.m{color:var(--red)}.rst b.p{color:#2b8a3e}.rnm .chip{width:.7em;height:.7em;margin-right:6px}.rnm .tag{font-style:normal}
+.rnm{font-weight:800;font-size:clamp(15px,2.2vh,24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rst{display:inline;margin-left:.7em;font-weight:600;font-size:clamp(11px,1.35vh,15px);color:var(--mute);margin-top:1px}.rst>span{margin-right:.6em}.rst b{color:var(--ink);font-weight:800}.rst b.m{color:var(--red)}.rst b.p{color:#2b8a3e}.rnm .chip{width:.7em;height:.7em;margin-right:6px}.rnm .tag{font-style:normal}
 .rs{font:400 clamp(20px,2.8vh,34px) "Black Han Sans";white-space:nowrap}.rs.neg{color:var(--red)}
 .rbar{height:clamp(8px,1.1vh,12px);background:var(--paper);border-radius:6px;overflow:hidden}.rbar i{display:block;height:100%;border-radius:6px;transition:width .5s}
 
