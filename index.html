@@ -175,7 +175,7 @@ body.screen .deckc li b{font-size:19px}.popbtn{justify-content:center;margin-top
 .timer.hot b{color:var(--red)}.timer.hot i{background:var(--red)}.timer.over b{color:var(--red)}.timer.over{animation:shake .4s}
 @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
 body.screen .timer b{font-size:clamp(48px,5vw,80px)}body.screen .timer span{height:22px}
-.quiz.pre{outline:2px dashed var(--line)}.prenote{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--mute)}button.go{min-height:52px;font-size:18px;padding:0 22px}
+.quiz.pre{outline:2px dashed var(--line)}.prenote{margin:0 0 6px;font-size:13px;font-weight:800;color:var(--mute)}button.annc{min-height:64px;font-size:22px;padding:0 30px;animation:annp 1.4s ease-in-out infinite}@keyframes annp{50%{box-shadow:0 0 0 8px rgb(217 56 30/.25)}}button.go{min-height:52px;font-size:18px;padding:0 22px}
 .quiz.wait{text-align:center;padding:28px 16px}.quiz.wait .qq{color:var(--mute)}.popc p{margin:0}
 .hosta{font-size:22px!important}.hosta small{font:600 13px "Gothic A1";color:var(--mute)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}.kpis div{background:var(--paper);border-radius:10px;padding:8px 10px}.kpis b{display:block;font:400 26px "Black Han Sans"}.kpis span{font-size:12px;color:var(--mute)}
@@ -491,7 +491,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function fresh(){return{phase:"setup",teamN:4,names:[],biz:[],bizN:3,noAdj:true,prices:{A:30,B:20,C:10},trapN:4,bonusN:4,teams:[],owner:{},locked:{},cards:{},adj:{},turn:0,log:[],sel:null,used:{},qoff:{},qcur:null,pop:[],popN:0,drawing:false}}
-function load(raw){try{const s=JSON.parse(raw);if(!s||!s.phase)return null;s.locked=s.locked||{};s.used=s.used||{};s.qoff=s.qoff||{};s.pop=s.pop||[];s.popN=s.popN||0;if(s.trapN>4){s.trapN=4;s.bonusN=4}s.adj=s.adj||{};const mp={loan:"boyu",rate:"seize",freeze:"unify",rent:"unify",school:"unify",jongbu:"sink"};for(const g in s.cards)s.cards[g]=mp[s.cards[g]]||s.cards[g];if(s.deck)s.deck=s.deck.map(c=>mp[c]||c);if(s.revealed){const r={};for(const k in s.revealed)r[mp[k]||k]=s.revealed[k];s.revealed=r}return s}catch(e){return null}}
+function load(raw){try{const s=JSON.parse(raw);if(!s||!s.phase)return null;s.locked=s.locked||{};s.used=s.used||{};s.qoff=s.qoff||{};s.pop=s.pop||[];s.popN=s.popN||0;if(s.trapN>4){s.trapN=4;s.bonusN=4}s.adj=s.adj||{};if(s.phase==="end"&&s.annc==null)s.annc=!!s.winShow;const mp={loan:"boyu",rate:"seize",freeze:"unify",rent:"unify",school:"unify",jongbu:"sink"};for(const g in s.cards)s.cards[g]=mp[s.cards[g]]||s.cards[g];if(s.deck)s.deck=s.deck.map(c=>mp[c]||c);if(s.revealed){const r={};for(const k in s.revealed)r[mp[k]||k]=s.revealed[k];s.revealed=r}return s}catch(e){return null}}
 const LSCR=1.55,LOFF={"마포구":[-18,8],"서대문구":[4,-6]};let S=fresh(),H=[],RD=[],flash=[],newArm=0,MODE=null,host=false,lastPop=0,flashT=null,ping=0;
 try{S=load(localStorage.getItem(KEY))||S}catch(e){}
 try{const u=JSON.parse(localStorage.getItem(KEY+"-undo"));if(u&&Array.isArray(u.H)&&u.H.every(x=>x&&x.s)){H=u.H;RD=u.RD||[]}}catch(e){}
@@ -575,7 +575,11 @@ function buy(g,i){
 function pass(g){push(`${g} 유찰`);if(S.qcur&&S.qcur.g===g){S.used[S.qcur.id]=1;log(`정답은 「${QZ.find(x=>x.id===S.qcur.id).a}」`)}S.qcur=null;log(`${g} 유찰 — 모든 조 오답`);advance();S.sel=null;save();render()}
 function endHTML(){const st=stats().sort((a,b)=>b.score-a.score),w=st.filter(s=>s.score===st[0].score);
   return `<div class="kind">게임 종료</div><h2>${w.length>1?"동점!":esc(w[0].t.name)+" 우승"}</h2><p>${w.length>1?`${w.map(s=>esc(s.t.name)).join(", ")}가 ${st[0].score}억으로 같아요. 진행자가 퀴즈 한 문제를 내고, 먼저 맞히는 조가 우승!`:`최종 점수 ${st[0].score}억`}</p><ul>${st.map((s,k)=>`<li>${k+1}위 ${esc(s.t.name)} — ${s.score}억 (집 ${s.n}채${s.t.seized?`, 압류 −${s.t.seized}억`:""})</li>`).join("")}</ul>`}
-function finish(noSave){if(S.phase==="play"&&!noSave)push("게임 종료");S.phase="end";S.sel=null;S.pop=[];S.winShow=true;if(!noSave){save();render()}}
+// 게임이 끝나도 마지막 정답·카드 팝업은 그대로 보여주고, 우승 발표는 진행자가 버튼을 눌러야 떠요
+function finish(noSave){if(S.phase==="play"&&!noSave)push("게임 종료");S.phase="end";S.sel=null;S.qcur=null;S.winShow=false;S.annc=false;
+  pop({title:"게임 종료",cls:"",html:`<div class="kind">게임 종료</div><h2>게임 끝!</h2><p class="lead">${noSave?"업무지구와 인접 구가 모두 팔렸어요.":"진행자가 게임을 마쳤어요."}</p><p>잠시 후 <b>우승자</b>를 발표합니다. 두근두근…</p>`});
+  if(!noSave){save();render()}}
+function announce(){if(!S.annc)push("우승자 발표");S.pop=[];S.popInfo=false;S.winShow=true;S.annc=true;save();render()}
 
 function drawMap(){
   D=dist();const sv=$("map");let p="",l="";const LS=MODE==="screen"?LSCR:1;
@@ -629,7 +633,7 @@ function renderTools(){
   if(!host)return;
   syncLabel();
   $("bUndo").onclick=undo;$("bRedo").onclick=redo;
-  if($("bEnd"))$("bEnd").onclick=()=>{if(S.phase==="play")finish();else{S.winShow=true;save();render()}};
+  if($("bEnd"))$("bEnd").onclick=()=>{if(S.phase==="play")finish();else announce()};
   $("bNew").onclick=()=>{if(Date.now()-newArm<4000){const keep={teamN:S.teamN,names:S.names,prices:S.prices,bizN:S.bizN,noAdj:S.noAdj,trapN:S.trapN,bonusN:S.bonusN,qoff:S.qoff,qsec:S.qsec,sound:S.sound};push("새 게임으로 초기화");S=Object.assign(fresh(),keep);newArm=0;save();render()}else{newArm=Date.now();renderTools();setTimeout(renderTools,4000)}}}
 function syncLabel(){const s=$("sync");if(!s)return;const on=Date.now()-ping<7000;s.className="sync"+(on?" on":"");s.textContent=syncBad?"저장 불가 — 연결 안 됨":on?"관객 화면 연결됨":"관객 화면 대기 중"}
 
@@ -655,7 +659,9 @@ function renderHost(){
   bindUndoBar();if($("bPopNext"))$("bPopNext").onclick=popNext;if($("bPopInfo"))$("bPopInfo").onclick=toggleInfo;if($("bPopAll"))$("bPopAll").onclick=()=>{S.pop=[];save();render()};
   if($("bNext"))$("bNext").onclick=()=>{push(`${cur.name} 차례 넘김`);log(`${cur.name}: 차례 넘김`);advance();save();render()};
   const g=S.sel,sel=$("sel");
-  if(S.phase==="end"){sel.innerHTML=`<h2>게임 종료</h2><p class="note">${S.winShow?"큰 화면에 우승 발표 화면이 떠 있어요.":"우승 발표 화면이 닫혀 있어요."}</p><div class="btns"><button class="pri" id="bWin">${S.winShow?"우승 발표 닫기 (최종 지도 보기)":"우승 발표 다시 띄우기"}</button></div>`;$("bWin").onclick=()=>{S.winShow=!S.winShow;save();render()};return}
+  if(S.phase==="end"){const np=(S.pop||[]).length;
+    if(!S.annc){sel.innerHTML=`<h2>게임 종료</h2><p class="note">${np?`관객 화면에 아직 팝업 <b>${np}장</b>(정답·카드·게임 끝)이 남아 있어요. 모두 보여준 뒤 발표하세요.`:"마지막 팝업을 모두 보여줬어요. 이제 우승자를 발표하세요!"}</p><div class="btns"><button class="pri annc" id="bWin">🏆 우승자 발표</button></div>${np?`<p class="note">지금 누르면 남은 팝업은 닫히고 바로 발표 화면이 떠요.</p>`:""}`;$("bWin").onclick=announce;return}
+    sel.innerHTML=`<h2>게임 종료</h2><p class="note">${S.winShow?"큰 화면에 우승 발표 화면이 떠 있어요.":"우승 발표 화면이 닫혀 있어요."}</p><div class="btns"><button class="pri" id="bWin">${S.winShow?"우승 발표 닫기 (최종 지도 보기)":"우승 발표 다시 띄우기"}</button></div>`;$("bWin").onclick=()=>{S.winShow=!S.winShow;save();render()};return}
   if(!g){sel.innerHTML=`<h2>자치구 선택</h2><p class="note">${esc(cur.name)}가 고른 자치구를 이 화면의 지도에서 누르세요. 큰 화면에 그 구와 문제가 함께 떠요.</p>`;return}
   const t=tier(g),tl={A:"업무지구",B:"인접",C:"외곽"}[t],o=S.owner[g];
   const cancel=`<div class="btns"><button id="bCancel">선택 취소</button></div>`;
@@ -760,7 +766,7 @@ function renderScreen(){
     else if(o!=null)selH=`<div class="card c-q"><div class="selhead"><h2>${g}</h2><p><b class="pr">${price(g)}억</b> · 주인 <b>${esc(tn(o))}</b></p></div></div>`;
     else if(S.qcur&&S.qcur.g===g){const q=QZ.find(x=>x.id===S.qcur.id);
       selH=`<div class="card c-q"><div class="selhead"><h2>${g}</h2><p><b class="pr">?억</b> · 맞히면 공개</p></div>${quizHTML(q,false)}</div>`}}
-  $("side").innerHTML=`<div class="scr"><div class="strip"><div class="sturn"><span>${S.phase==="end"?"게임 종료":"지금 차례"}</span><b>${S.phase==="end"?"최종 결과":`<i class="chip" style="background:${cur.color}"></i>${esc(cur.name)}`}</b></div>
+  $("side").innerHTML=`<div class="scr"><div class="strip"><div class="sturn"><span>${S.phase==="end"?"게임 종료":"지금 차례"}</span><b>${S.phase==="end"?(S.annc?"최종 결과":"곧 우승자 발표!"):`<i class="chip" style="background:${cur.color}"></i>${esc(cur.name)}`}</b></div>
    <div class="sleft"><span>게임 종료까지 남은 집</span><b>업무지구 <em>${ca}</em> · 인접 구 <em>${cb}</em></b></div></div>
    ${selH||recMini()+rulesMini()}${rankMini()}${deckMini()}</div>`}
 function drawBanner(m){let b=$("drawBan");if(!b){b=document.createElement("div");b.id="drawBan";document.querySelector(".map").appendChild(b)}b.innerHTML=m||"";b.className=m?"on":""}
