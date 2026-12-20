@@ -39,6 +39,10 @@ main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;
 .seli{fill:none;stroke:#fff;stroke-width:2;stroke-linejoin:round;pointer-events:none;opacity:.9}
 @keyframes selpulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.3}}@keyframes selfill{0%,100%{opacity:.18}50%{opacity:.04}}
 .gu.flash{fill:var(--red)!important}
+.bzg{fill:none;stroke:#f2b705;stroke-width:22;stroke-linejoin:round;stroke-opacity:.35;pointer-events:none;filter:blur(6px);animation:bzglow 1.8s ease-in-out infinite}
+.bzk{fill:none;stroke:#17171a;stroke-width:13;stroke-linejoin:round;pointer-events:none}.bzo{fill:none;stroke:#f2b705;stroke-width:10;stroke-linejoin:round;pointer-events:none}
+.bzi{fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round;pointer-events:none;stroke-dasharray:14 10;animation:bzdash 1.2s linear infinite}
+@keyframes bzglow{0%,100%{stroke-opacity:.55}50%{stroke-opacity:.15}}@keyframes bzdash{to{stroke-dashoffset:-24}}
 #map.drawing .gu{transition:none}#map.drawing .gu.flash{fill:#ff5a3c!important;filter:drop-shadow(0 0 10px #ff5a3c)}
 body.screen .gu{cursor:default}body.screen .gu:hover{filter:none}
 .map{position:relative}#drawBan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);font:400 clamp(28px,4vh,52px)/1.2 "Black Han Sans";padding:2vh 3vw;border-radius:18px;text-align:center;transition:.25s}#drawBan.on{opacity:.94;transform:translate(-50%,-50%) scale(1)}#drawBan small{display:block;font:700 clamp(14px,1.8vh,20px) "Gothic A1";opacity:.8;margin-top:6px}
@@ -572,8 +576,10 @@ function drawMap(){
     l+=`<g class="lg" data-g="${g}" transform="translate(${cx} ${cy}) scale(${LS})"><text class="lbl${own?" own":""}" x="0" y="${t==="A"?-12:-3}">${t==="A"?`<tspan class="star" x="0">★</tspan><tspan x="0" dy="20">`:"<tspan>"}${g==="중구"?g:g.replace(/구$/,"")}</tspan><tspan class="p" x="0" dy="19">${lk?"압류":t?price(g)+"억":"?"}</tspan></text></g>`;
     if(host&&S.cards[g]){const tr=CARDS[S.cards[g]].trap,oy=tier(g)==="A"?16:0;l+=`<g class="hid"><rect x="${cx-30}" y="${cy-58-oy}" width="60" height="28" rx="14" fill="${tr?"#d9381e":"#f2b705"}"/><text x="${cx}" y="${cy-38-oy}" fill="${tr?"#fff":"#17171a"}">${tr?"함정":"호재"}</text></g>`}}
   const so=S.sel&&GEO[S.sel]?`<path class="self" d="${GEO[S.sel].d}"/><path class="selo" d="${GEO[S.sel].d}"/><path class="seli" d="${GEO[S.sel].d}"/>`:"";
-  sv.innerHTML=p+so+l;
-  $("legend").innerHTML=host?`<span><i style="background:var(--tA)"></i>업무지구 ★</span><span><i style="background:var(--tB)"></i>인접</span><span><i style="background:var(--tC)"></i>외곽</span><span><i style="background:#3a3a40"></i>압류</span><span>함정·호재 배지는 이 화면에만 보여요</span>`:`<span><i style="background:var(--tH)"></i>아직 아무도 안 산 구 (가격 비공개)</span><span>색칠된 구 = 그 조가 산 집</span><span><i style="background:#3a3a40"></i>압류 (아무도 못 삼)</span>`}
+  // 산 업무지구는 금색 테두리로 강조
+  const bz=NAMES.filter(g=>S.owner[g]!=null&&!isLock(g)&&S.biz.length&&tier(g)==="A").map(g=>`<path class="bzg" d="${GEO[g].d}"/><path class="bzk" d="${GEO[g].d}"/><path class="bzo" d="${GEO[g].d}"/><path class="bzi" d="${GEO[g].d}"/>`).join("");
+  sv.innerHTML=p+bz+so+l;
+  $("legend").innerHTML=host?`<span><i style="background:var(--tA)"></i>업무지구 ★</span><span><i style="background:var(--tB)"></i>인접</span><span><i style="background:var(--tC)"></i>외곽</span><span><i style="background:#3a3a40"></i>압류</span><span>함정·호재 배지는 이 화면에만 보여요</span>`:`<span><i style="background:var(--tH)"></i>아직 아무도 안 산 구 (가격 비공개)</span><span>색칠된 구 = 그 조가 산 집</span><span><i style="background:#3a3a40"></i>압류 (아무도 못 삼)</span><span><i style="background:#f2b705;outline:2px solid #17171a"></i>금색 테두리 = 팔린 업무지구</span>`}
 function deckHTML(forHost){const left={};for(const [g,c] of Object.entries(S.cards))left[c]=g;const rv=S.revealed||{};
   const deck=S.deck&&S.deck.length?S.deck:[...new Set([...Object.values(S.cards),...Object.keys(rv)])];
   const sort=a=>[...a.filter(c=>CARDS[c].trap),...a.filter(c=>!CARDS[c].trap)];
