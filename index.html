@@ -42,7 +42,7 @@ main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;
 #map.drawing .gu{transition:none}#map.drawing .gu.flash{fill:#ff5a3c!important;filter:drop-shadow(0 0 10px #ff5a3c)}
 body.screen .gu{cursor:default}body.screen .gu:hover{filter:none}
 .map{position:relative}#drawBan{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.8);opacity:0;pointer-events:none;background:var(--ink);color:var(--bg);font:400 clamp(28px,4vh,52px)/1.2 "Black Han Sans";padding:2vh 3vw;border-radius:18px;text-align:center;transition:.25s}#drawBan.on{opacity:.94;transform:translate(-50%,-50%) scale(1)}#drawBan small{display:block;font:700 clamp(14px,1.8vh,20px) "Gothic A1";opacity:.8;margin-top:6px}
-.lbl{font:800 17px "Gothic A1",sans-serif;text-anchor:middle;pointer-events:none;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}.lbl.own{stroke:rgb(0 0 0/.35);stroke-width:3px}
+.lg{pointer-events:none}.lbl{font:800 17px "Gothic A1",sans-serif;text-anchor:middle;pointer-events:none;fill:var(--ink);paint-order:stroke;stroke:var(--bg);stroke-width:4px;stroke-linejoin:round}.lbl.own{stroke:rgb(0 0 0/.35);stroke-width:3px}
 .lbl.own{fill:#fff}.lbl .p{font-weight:600;font-size:15px}.star{fill:var(--red);font-size:22px}
 .hid rect{stroke:#fff;stroke-width:2}.hid text{font:800 16px "Gothic A1",sans-serif;text-anchor:middle;pointer-events:none}.hid{pointer-events:none}
 .hostc{border-color:var(--red)}.hostc li{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}.hostc ul{list-style:none;margin:0;padding:0}
@@ -190,33 +190,33 @@ body.screen .money span{font-size:clamp(15px,1.9vh,22px)}body.screen .money b{fo
 body.screen .info h3{font-size:clamp(20px,2.6vh,30px)}body.screen .info p{font-size:clamp(20px,2.6vh,30px)}
 body.screen .popbtn button{min-height:56px;font-size:clamp(18px,2.2vh,24px)}
 /* 관객 화면: 한 화면에 모두 */
-body.screen{height:100vh;overflow:hidden}
+body.screen{height:100vh;overflow:hidden;display:flex;flex-direction:column}body.screen header{flex:0 0 auto}
 body.screen header{padding:8px 2vw;border-bottom-width:2px}body.screen h1{font-size:clamp(24px,2.6vh,36px)}body.screen .sub{font-size:13px}
-body.screen main{height:calc(100vh - 64px);max-width:none;padding:1.2vh 1.6vw;gap:1.4vw;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+body.screen main{flex:1 1 0;min-height:0;height:auto;width:100%;max-width:none;padding:1.2vh 1.6vw;gap:1.4vw;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr)}
 body.screen main>section{height:100%;min-height:0}
 body.screen .map{height:100%;display:flex;flex-direction:column;padding:6px}body.screen .map svg{flex:1;min-height:0;max-height:none;width:100%}
-body.screen .legend{padding:4px 6px 0;font-size:13px}
+body.screen .legend{padding:4px 6px 0;font-size:clamp(13px,1.7vh,19px)}
 body.screen .side{height:100%;min-height:0;overflow:hidden}
 .scr{height:100%;display:flex;flex-direction:column;gap:1.1vh}
 .scr .card{margin:0;padding:1.2vh 1vw;border-width:2px;border-radius:14px;min-height:0}
-.scr h3{font:400 clamp(16px,2vh,24px) "Black Han Sans";margin:0 0 .6vh}.scr h3 small{font:700 clamp(12px,1.4vh,16px) "Gothic A1";color:var(--mute);margin-left:6px}
+.scr h3{font:400 clamp(20px,2.6vh,32px) "Black Han Sans";margin:0 0 .6vh}.scr h3 small{font:700 clamp(14px,1.8vh,20px) "Gothic A1";color:var(--mute);margin-left:6px}
 .strip{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:1vw}
 .sturn,.sleft{border-radius:14px;padding:1vh 1vw;display:flex;flex-direction:column;justify-content:center}.sturn{background:var(--ink);color:var(--bg)}.sleft{background:var(--paper)}
-.sturn span,.sleft span{font-size:clamp(11px,1.3vh,15px);font-weight:700;opacity:.75}.sturn b,.sleft b{font:400 clamp(22px,3.2vh,40px)/1.15 "Black Han Sans";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sleft b{font-size:clamp(18px,2.6vh,32px)}.sleft em{font-style:normal;color:var(--red)}
+.sturn span,.sleft span{font-size:clamp(13px,1.75vh,20px);font-weight:700;opacity:.75}.sturn b,.sleft b{font:400 clamp(26px,3.9vh,50px)/1.15 "Black Han Sans";white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sturn b{white-space:normal;word-break:keep-all}.sleft b{font-size:clamp(22px,3.3vh,42px)}.sleft em{font-style:normal;color:var(--red)}
 .sturn .chip{width:.7em;height:.7em;margin-right:8px;vertical-align:.05em}
 .c-rules ul{margin:0;padding-left:1.2em;font-size:clamp(13px,1.7vh,20px);line-height:1.45}.c-rules li{margin:.2vh 0}
-.c-q{flex:0 0 auto;max-height:62%;overflow:hidden;display:flex;flex-direction:column}.c-q .quiz{display:flex;flex-direction:column;min-height:0}.c-q .quiz .timer{order:-1}.c-rules{flex:0 1 auto;overflow:hidden}.strip>:only-child{grid-column:1/-1}.c-rules ul{font-size:clamp(14px,1.9vh,22px)!important}.strip{flex:0 0 auto}.c-rank{flex:0 1 auto;overflow:hidden}.c-deck{flex:0 3 auto;overflow:hidden}.c-q .qo{display:grid;grid-template-columns:1fr 1fr;column-gap:2vw;list-style-position:inside;padding-left:0!important}.c-q .selhead h2{font-size:clamp(24px,3.4vh,42px);margin:0}.c-q .pr{font-size:clamp(20px,2.6vh,30px)}
-.c-q .quiz{margin-top:.8vh;padding:1.2vh 1vw}.c-q .qq{font-size:clamp(20px,3.4vh,46px)!important;margin:.6vh 0;line-height:1.3}.c-q .qt{font-size:clamp(12px,1.6vh,18px)}.c-q .qo{font-size:clamp(16px,2.5vh,32px)!important;margin:.5vh 0}.c-q .qa{font-size:clamp(22px,3.3vh,44px)!important}.c-q .qa.on{margin:.4vh 0 0}
+.c-q{flex:0 0 auto;max-height:62%;overflow:hidden;display:flex;flex-direction:column}.c-q .quiz{display:flex;flex-direction:column;min-height:0}.c-q .quiz .timer{order:-1}.c-rules{flex:0 1 auto;overflow:hidden}.strip>:only-child{grid-column:1/-1}.c-rules ul{font-size:clamp(16px,2.4vh,29px)!important}.strip{flex:0 0 auto}.c-rank{flex:0 1 auto;overflow:hidden}.c-deck{flex:0 3 auto;overflow:hidden}.c-q .qo{display:grid;grid-template-columns:1fr 1fr;column-gap:2vw;list-style-position:inside;padding-left:0!important}.c-q .selhead h2{font-size:clamp(24px,3.4vh,42px);margin:0}.c-q .pr{font-size:clamp(20px,2.6vh,30px)}
+.c-q .quiz{margin-top:.8vh;padding:1.2vh 1vw}.c-q .qq{font-size:clamp(20px,3.4vh,46px)!important;margin:.6vh 0;line-height:1.3}.c-q .qt{font-size:clamp(14px,2vh,22px)}.c-q .qo{font-size:clamp(16px,2.5vh,32px)!important;margin:.5vh 0}.c-q .qa{font-size:clamp(22px,3.3vh,44px)!important}.c-q .qa.on{margin:.4vh 0 0}
 .c-q .timer{margin-bottom:.6vh}.c-q .timer b{font-size:clamp(24px,4vh,52px)!important}.c-q .timer span{height:clamp(10px,1.8vh,20px)!important}.c-q .quiz.wait{padding:3vh 1vw}
 .rk{display:grid;gap:.4vh}.rk.two{grid-template-columns:1fr 1fr;column-gap:1vw}
-.rr{display:grid;grid-template-columns:1.4em auto minmax(0,1fr) minmax(24px,.3fr) auto;align-items:center;column-gap:10px;padding:.45vh 0;border-top:1px solid var(--line)}.rk.two .rr{grid-template-columns:1.4em minmax(0,1fr) auto}.rk.two .rst{grid-column:2/4;grid-row:2}.rk.two .rbar{display:none}.rk.two .rst{font-size:clamp(11px,1.35vh,15px)}.rr:first-child{border:0}
-.rn{font:400 clamp(16px,2.2vh,26px) "Black Han Sans";color:var(--mute)}.rr.top .rn{color:var(--red)}
-.rnm{font-weight:800;font-size:clamp(15px,2.2vh,24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rst{display:flex;flex-wrap:wrap;column-gap:.6em;white-space:nowrap;font-weight:600;font-size:clamp(11px,1.35vh,15px);color:var(--mute);margin-top:1px}.rst>span{margin:0}.rst b{color:var(--ink);font-weight:800}.rst b.m{color:var(--red)}.rst b.p{color:#2b8a3e}.rnm .chip{width:.7em;height:.7em;margin-right:6px}.rnm .tag{font-style:normal}
-.rs{font:400 clamp(20px,2.8vh,34px) "Black Han Sans";white-space:nowrap}.rs.neg{color:var(--red)}
+.rr{display:grid;grid-template-columns:1.4em auto minmax(0,1fr) minmax(24px,.3fr) auto;align-items:center;column-gap:10px;padding:.45vh 0;border-top:1px solid var(--line)}.rk.two .rr{grid-template-columns:1.4em minmax(0,1fr) auto}.rk.two .rst{grid-column:2/4;grid-row:2}.rk.two .rbar{display:none}.rk.two .rst{font-size:clamp(13px,1.75vh,20px)}.rr:first-child{border:0}
+.rn{font:400 clamp(20px,2.8vh,34px) "Black Han Sans";color:var(--mute)}.rr.top .rn{color:var(--red)}
+.rnm{font-weight:800;font-size:clamp(18px,2.8vh,32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rst{display:flex;flex-wrap:wrap;column-gap:.6em;white-space:nowrap;font-weight:600;font-size:clamp(14px,1.9vh,21px);color:var(--mute);margin-top:1px}.rst>span{margin:0}.rst b{color:var(--ink);font-weight:800}.rst b.m{color:var(--red)}.rst b.p{color:#2b8a3e}.rnm .chip{width:.7em;height:.7em;margin-right:6px}.rnm .tag{font-style:normal}
+.rs{font:400 clamp(24px,3.6vh,44px) "Black Han Sans";white-space:nowrap}.rs.neg{color:var(--red)}
 .rbar{height:clamp(8px,1.1vh,12px);background:var(--paper);border-radius:6px;overflow:hidden}.rbar i{display:block;height:100%;border-radius:6px;transition:width .5s}
 
-.dcs{display:flex;flex-wrap:wrap;gap:6px}.dc{font-weight:800;font-size:clamp(12px,1.6vh,18px);border-radius:20px;padding:3px 10px}.dc.t{background:var(--red);color:#fff}.dc.b{background:#f2b705;color:#17171a}
-.fdl{margin:.6vh 0 0;font-size:clamp(11px,1.35vh,15px);color:var(--mute)}
+.dcs{display:flex;flex-wrap:wrap;gap:6px}.dc{font-weight:800;font-size:clamp(15px,2.1vh,24px);border-radius:20px;padding:3px 10px}.dc.t{background:var(--red);color:#fff}.dc.b{background:#f2b705;color:#17171a}
+.fdl{margin:.6vh 0 0;font-size:clamp(14px,1.8vh,20px);color:var(--mute)}
 .tchips{display:flex;flex-wrap:wrap;gap:8px}.tchips span{color:#fff;font:400 clamp(18px,2.6vh,30px) "Black Han Sans";border-radius:12px;padding:.6vh 1vw}
 @media(max-width:900px){body.screen{height:auto;overflow:auto}body.screen main{height:auto}}
 @media(prefers-reduced-motion:reduce){.gu,.bar b{transition:none}.tutov *,.winov *{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}.selo,.self{animation:none}}
@@ -478,7 +478,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function fresh(){return{phase:"setup",teamN:4,names:[],biz:[],bizN:3,noAdj:true,prices:{A:30,B:20,C:10},trapN:4,bonusN:4,teams:[],owner:{},locked:{},cards:{},adj:{},turn:0,log:[],sel:null,used:{},qoff:{},qcur:null,pop:[],popN:0,drawing:false}}
 function load(raw){try{const s=JSON.parse(raw);if(!s||!s.phase)return null;s.locked=s.locked||{};s.used=s.used||{};s.qoff=s.qoff||{};s.pop=s.pop||[];s.popN=s.popN||0;if(s.trapN>4){s.trapN=4;s.bonusN=4}s.adj=s.adj||{};const mp={loan:"boyu",rate:"seize",freeze:"unify",rent:"unify",school:"unify",jongbu:"sink"};for(const g in s.cards)s.cards[g]=mp[s.cards[g]]||s.cards[g];if(s.deck)s.deck=s.deck.map(c=>mp[c]||c);if(s.revealed){const r={};for(const k in s.revealed)r[mp[k]||k]=s.revealed[k];s.revealed=r}return s}catch(e){return null}}
-let S=fresh(),H=[],RD=[],flash=[],newArm=0,MODE=null,host=false,lastPop=0,flashT=null,ping=0;
+const LSCR=1.55;let S=fresh(),H=[],RD=[],flash=[],newArm=0,MODE=null,host=false,lastPop=0,flashT=null,ping=0;
 try{S=load(localStorage.getItem(KEY))||S}catch(e){}
 try{const u=JSON.parse(localStorage.getItem(KEY+"-undo"));if(u&&Array.isArray(u.H)&&u.H.every(x=>x&&x.s)){H=u.H;RD=u.RD||[]}}catch(e){}
 try{MODE=sessionStorage.getItem("ttang-mode")}catch(e){}
@@ -564,12 +564,12 @@ function endHTML(){const st=stats().sort((a,b)=>b.score-a.score),w=st.filter(s=>
 function finish(noSave){if(S.phase==="play"&&!noSave)push("게임 종료");S.phase="end";S.sel=null;S.pop=[];S.winShow=true;if(!noSave){save();render()}}
 
 function drawMap(){
-  D=dist();const sv=$("map");let p="",l="";
+  D=dist();const sv=$("map");let p="",l="";const LS=MODE==="screen"?LSCR:1;
   for(const g of NAMES){const o=S.owner[g],lk=isLock(g),vis=host||o!=null||lk||S.phase==="end",t=vis?tier(g):null;
     const fill=lk?"#3a3a40":o!=null?S.teams[o].color:t?`var(--t${t})`:"var(--tH)";
     p+=`<path class="gu${S.sel===g?" sel":""}${flash.includes(g)?" flash":""}" data-g="${g}" d="${GEO[g].d}" style="fill:${fill}"><title>${g}</title></path>`;
     const {cx,cy}=GEO[g],own=o!=null||lk||flash.includes(g);
-    l+=`<text class="lbl${own?" own":""}" x="${cx}" y="${t==="A"?cy-12:cy-3}">${t==="A"?`<tspan class="star" x="${cx}">★</tspan><tspan x="${cx}" dy="20">`:"<tspan>"}${g==="중구"?g:g.replace(/구$/,"")}</tspan><tspan class="p" x="${cx}" dy="19">${lk?"압류":t?price(g)+"억":"?"}</tspan></text>`;
+    l+=`<g class="lg" data-g="${g}" transform="translate(${cx} ${cy}) scale(${LS})"><text class="lbl${own?" own":""}" x="0" y="${t==="A"?-12:-3}">${t==="A"?`<tspan class="star" x="0">★</tspan><tspan x="0" dy="20">`:"<tspan>"}${g==="중구"?g:g.replace(/구$/,"")}</tspan><tspan class="p" x="0" dy="19">${lk?"압류":t?price(g)+"억":"?"}</tspan></text></g>`;
     if(host&&S.cards[g]){const tr=CARDS[S.cards[g]].trap,oy=tier(g)==="A"?16:0;l+=`<g class="hid"><rect x="${cx-30}" y="${cy-58-oy}" width="60" height="28" rx="14" fill="${tr?"#d9381e":"#f2b705"}"/><text x="${cx}" y="${cy-38-oy}" fill="${tr?"#fff":"#17171a"}">${tr?"함정":"호재"}</text></g>`}}
   const so=S.sel&&GEO[S.sel]?`<path class="self" d="${GEO[S.sel].d}"/><path class="selo" d="${GEO[S.sel].d}"/><path class="seli" d="${GEO[S.sel].d}"/>`:"";
   sv.innerHTML=p+so+l;
@@ -621,7 +621,7 @@ function render(){
   drawMap();renderTools();
   const left=NAMES.filter(g=>S.owner[g]==null&&!isLock(g)).length;
   $("sub").textContent=host?(S.phase==="setup"?"진행자 화면 · 조와 업무지구를 정하고 시작하세요":`진행자 화면 · 남은 빈집 ${left} / 25 · 숨은 카드 ${Object.keys(S.cards).length}장`):(S.phase==="setup"?"곧 게임이 시작됩니다":`남은 빈집 ${left} / 25 · 숨은 카드 ${Object.keys(S.cards).length}장`);
-  if(host)renderHost();else{renderScreen();if(S.drawing&&!flashT)flashLoop()}
+  if(host)renderHost();else{renderScreen();fitSide();if(S.drawing&&!flashT)flashLoop()}
   renderPop();renderTut();renderWin();tick()}
 
 function undoBar(){if(!H.length&&!RD.length)return "";return `<div class="undo">${H.length?`<span>방금: <b>${esc(H[H.length-1].l)}</b></span><button id="bU2">되돌리기</button>`:`<span>되돌릴 조작이 없어요</span>`}${RD.length?`<button id="bR2">다시 하기: ${esc(RD[RD.length-1].l)}</button>`:""}</div>`}
@@ -716,6 +716,12 @@ function deckMini(){const left={};for(const [g,c] of Object.entries(S.cards))lef
   const rem=deck.filter(c=>left[c]!=null),found=deck.filter(c=>left[c]==null&&rv[c]),n=tr=>rem.filter(c=>!!CARDS[c].trap===tr).length;
   const chip=c=>`<span class="dc ${CARDS[c].trap?"t":"b"}">${CARDS[c].name}</span>`;
   return `<div class="card c-deck"><h3>남은 카드 <small>함정 ${n(true)} · 호재 ${n(false)}</small></h3><div class="dcs">${rem.length?[...rem.filter(c=>CARDS[c].trap),...rem.filter(c=>!CARDS[c].trap)].map(chip).join(""):'<span class="note">남은 카드 없음</span>'}</div>${found.length?`<p class="fdl">발견: ${found.map(c=>{const v=typeof rv[c]==="string"?{g:rv[c]}:rv[c];return `${CARDS[c].name}(${esc(v.g)})`}).join(" · ")}</p>`:""}</div>`}
+// 현황판이 잘리지 않을 때까지 글씨를 조금씩 줄여요
+function fitSide(){const sc=document.querySelector(".scr");if(!sc)return;let k=1;
+  const over=()=>[...sc.querySelectorAll(":scope>.card,.strip>*")].some(e=>e.scrollHeight>e.clientHeight+1)||sc.scrollHeight>sc.clientHeight+1;
+  const set=v=>{sc.style.zoom=v};set(1);
+  while(over()&&k>.6){k=Math.round((k-.03)*100)/100;set(k)}}
+addEventListener("resize",()=>{if(MODE==="screen")fitSide()});
 function renderScreen(){
   if(S.phase==="setup"){const n=S.teamN;
     $("side").innerHTML=`<div class="scr"><div class="strip"><div class="sturn"><span>서울 아파트 땅따먹기</span><b>${S.drawing?"업무지구 추첨 중…":S.biz.length?"추첨 완료!":"곧 시작합니다"}</b></div></div>
