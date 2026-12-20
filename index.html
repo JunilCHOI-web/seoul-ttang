@@ -113,6 +113,12 @@ button.ghost{border-color:var(--line);color:var(--mute);min-height:36px;font-siz
 .undo{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;background:var(--paper);border-radius:14px;padding:10px 14px;margin-bottom:16px;font-size:14px}.undo span{flex:1 1 180px}.undo button{min-height:38px;font-size:14px}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 20px;border-radius:12px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:20}#toast.on{opacity:1;transform:translate(-50%,0)}
 .popc{border-color:var(--red)}
+#hpop{display:none}#hpop.on{display:flex;flex-direction:column;gap:10px;position:fixed;right:18px;bottom:18px;z-index:60;width:min(440px,calc(100vw - 36px));max-height:calc(100vh - 36px);overflow:auto;background:var(--bg);border:3px solid var(--red);border-radius:18px;padding:14px 16px;box-shadow:0 12px 40px rgb(0 0 0/.25)}
+.hph{display:flex;gap:10px;align-items:center}.hph b{flex:1}.hph button{min-height:30px;font-size:12px;padding:0 10px}#hpop.min>:not(.hph):not(.hpb){display:none}#hpop.re{width:auto;padding:8px;border-width:2px}#hpop.re button{min-height:40px;font-size:14px}.hph b{font:400 20px "Black Han Sans"}.hph span{font-size:13px;font-weight:800;color:var(--red)}
+.hpq{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}.hpq li{font-size:12px;font-weight:700;background:var(--paper);border-radius:20px;padding:3px 10px 3px 4px;color:var(--mute);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.hpq li.cur{outline:2px solid var(--ink);color:var(--ink)}
+.hpq i{font-style:normal;font-size:11px;font-weight:800;border-radius:20px;padding:1px 7px;margin-right:5px;background:var(--ink);color:#fff}.hpq .k-함정 i{background:var(--red)}.hpq .k-호재 i{background:#f2b705;color:#17171a}.hpq .k-정답 i{background:#2b8a3e}
+.hpv.modal{max-width:none;width:auto;max-height:none;overflow:visible;margin:0;padding:14px 16px;border-width:3px;text-align:center;font-size:14px;animation:none;transform:none}.hpv .kind{font-size:12px}.hpv h2{font-size:30px;margin:4px 0 6px}.hpv p,.hpv ul{font-size:14px;margin:4px 0}.hpv .lead{font-size:15px}.hpv .money b{font-size:38px}.hpv .money.sm b{font-size:24px}.hpv .money span,.hpv .money em{font-size:12px}.hpv .info{margin-top:8px;padding:8px 12px}.hpv .info h3{font-size:14px}.hpv .info p{font-size:13px}.hpv .cf{display:none}
+.hpb{display:flex;flex-wrap:wrap;gap:8px}.hpb button{min-height:44px;font-size:15px;flex:1 1 auto}.hpb button.on{background:var(--ink);color:var(--bg)}.hpn{margin:0;font-size:12px;color:var(--mute)}
 .tutc{border-color:#1c7ed6}
 .tutov{position:fixed;inset:0;z-index:15;background:var(--bg);display:none;align-items:center;justify-content:center;padding:3vh 4vw;overflow:auto}.tutov.on{display:flex}
 .tutbox{width:100%;max-width:1200px;text-align:center}
@@ -250,6 +256,7 @@ body.screen .side{height:100%;min-height:0;overflow:hidden}
   <aside class="side" id="side"></aside>
 </main>
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+<aside id="hpop" aria-live="polite"></aside>
 <div class="tutov" id="tut"></div>
 <div class="winov" id="win"><canvas id="fw"></canvas><div class="winbox" id="winbox"></div></div>
 <div class="ov" id="pick"><div class="modal"><div class="kind">화면 정하기</div><h2>이 창은 어디에 쓸까요?</h2>
@@ -1010,14 +1017,14 @@ function render(){
   const left=NAMES.filter(g=>S.owner[g]==null&&!isLock(g)).length;
   $("sub").textContent=host?(S.phase==="setup"?"진행자 화면 · 조와 업무지구를 정하고 시작하세요":`진행자 화면 · 남은 빈집 ${left} / 25 · 숨은 카드 ${Object.keys(S.cards).length}장`):(S.phase==="setup"?"곧 게임이 시작됩니다":`남은 빈집 ${left} / 25 · 숨은 카드 ${Object.keys(S.cards).length}장`);
   if(host)renderHost();else{renderScreen();fitSide();if(S.drawing&&!flashT)flashLoop()}
-  renderPop();renderTut();renderWin();tick()}
+  renderPop();renderHostPop();renderTut();renderWin();tick()}
 
 function undoBar(){if(!H.length&&!RD.length)return "";return `<div class="undo">${H.length?`<span>방금: <b>${esc(H[H.length-1].l)}</b></span><button id="bU2">되돌리기</button>`:`<span>되돌릴 조작이 없어요</span>`}${RD.length?`<button id="bR2">다시 하기: ${esc(RD[RD.length-1].l)}</button>`:""}</div>`}
 function bindUndoBar(){if($("bU2"))$("bU2").onclick=undo;if($("bR2"))$("bR2").onclick=redo}
 function renderHost(){
   if(S.phase==="setup"){$("side").innerHTML=undoBar()+tutHTML()+setupHTML()+(S.biz.length?cardsHTML():"");bindSetup();bindUndoBar();bindTut();return}
   const cur=S.teams[S.turn],P=S.pop||[];
-  $("side").innerHTML=`${undoBar()}${P.length?`<div class="card popc"><h2>큰 화면 팝업 ${P.length>1?`(${P.length}개 대기)`:""}</h2><p><b>${esc(P[0].title||"")}</b></p><div class="btns"><button class="pri" id="bPopNext">${P.length>1?"다음 팝업":"팝업 닫기"}</button>${infoLabel(P[0])?`<button id="bPopInfo">${S.popInfo?"큰 화면 설명 닫기":"큰 화면에 "+infoLabel(P[0])}</button>`:""}${P.length>1?`<button id="bPopAll">모두 닫기</button>`:""}</div><p class="note">Esc 키로도 넘길 수 있어요.</p></div>`:""}
+  $("side").innerHTML=`${undoBar()}
   <div class="card turn"><div class="row"><div><div class="sub" style="color:inherit;opacity:.7">지금 차례</div><div class="big"><span class="chip" style="background:${cur.color};width:22px;height:22px"></span>${esc(cur.name)}</div></div>${S.phase==="play"?`<button id="bNext">다음 조로 넘기기</button>`:""}</div></div>
   <div class="card sel-panel" id="sel"></div>
   ${progressHTML()}
@@ -1148,7 +1155,22 @@ function renderPop(){const ov=$("ov"),m=(S.pop||[])[0];
   md.innerHTML=m.html+(S.popInfo?infoHTML(m):"")+`<div class="btns popbtn">${il?`<button id="scrInfo">${S.popInfo?"설명 닫기":il}</button>`:""}<button class="pri" id="scrNext">${more?"다음 ▶":"닫기"}</button></div>`;ov.classList.add("on");$("scrNext").onclick=popNext;if($("scrInfo"))$("scrInfo").onclick=toggleInfo;
   if(isNew&&m.confetti&&!matchMedia("(prefers-reduced-motion: reduce)").matches){const cs=[m.color,"#d9381e","#f2b705","#ffffff"];
     for(let k=0;k<70;k++){const s=document.createElement("i");s.className="cf";s.style.cssText=`left:${Math.random()*100}%;background:${cs[k%4]};animation-delay:${Math.random()*.6}s;animation-duration:${1.6+Math.random()*1.4}s;transform:rotate(${Math.random()*360}deg)`;ov.appendChild(s)}}}
-function popNext(){if(!S.pop.length)return;S.pop.shift();S.popInfo=false;save();render()}
+function popNext(){if(!S.pop.length)return;const m=S.pop.shift();S.popHist=[m,...(S.popHist||[])].slice(0,6);S.popInfo=false;save();render()}
+function popPrev(){const h=S.popHist||[];if(!h.length)return;S.pop.unshift(h[0]);S.popHist=h.slice(1);S.popInfo=false;save();render()}
+// 진행자 화면: 큰 화면 팝업을 미리 보고 조정하는 창
+let hpMin=false;
+function renderHostPop(){const el=$("hpop");if(!el)return;const P=S.pop||[],hist=S.popHist||[];
+  if(host&&!P.length&&hist.length&&S.phase!=="setup"){el.className="on re";el.innerHTML=`<button id="hpRe">◀ 방금 닫은 팝업 다시 띄우기</button>`;$("hpRe").onclick=popPrev;return}
+  if(!host||(!P.length)){el.className="";el.innerHTML="";return}
+  const m=P[0],il=infoLabel(m),kind=x=>x.card?(CARDS[x.card]&&CARDS[x.card].trap?"함정":"호재"):x.gu?"정답":x.title==="게임 종료"?"끝":"팝업";
+  el.className="on"+(hpMin?" min":"");
+  el.innerHTML=`<div class="hph"><b>큰 화면 팝업 조정</b><span>${P.length}개 남음</span><button id="hpMin" class="ghost">${hpMin?"펼치기":"접기"}</button></div>
+   <ol class="hpq">${P.map((x,k)=>`<li class="${k?"":"cur"} k-${kind(x)}"><i>${kind(x)}</i>${esc((x.title||"").replace(/^(축하|함정 카드|호재 카드) — /,""))}</li>`).join("")}</ol>
+   <div class="hpv modal ${m.cls||""}" style="border-color:${m.color||""}">${m.html}${S.popInfo?infoHTML(m):""}</div>
+   <div class="hpb">${il?`<button id="hpInfo" class="${S.popInfo?"on":""}">${S.popInfo?"설명 닫기":il+" 보이기"}</button>`:""}
+    <button id="hpPrev"${hist.length?"":" disabled"}>◀ 이전</button><button class="pri" id="hpNext">${P.length>1?"다음 ▶":"닫기"}</button>${P.length>1?`<button id="hpAll" class="ghost">모두 닫기</button>`:""}</div>
+   <p class="hpn">위 미리보기가 지금 큰 화면에 떠 있는 팝업이에요 · Esc로도 넘겨요</p>`;
+  $("hpMin").onclick=()=>{hpMin=!hpMin;renderHostPop()};  if($("hpInfo"))$("hpInfo").onclick=toggleInfo;$("hpPrev").onclick=popPrev;$("hpNext").onclick=popNext;if($("hpAll"))$("hpAll").onclick=()=>{S.popHist=[...P.slice().reverse(),...hist].slice(0,6);S.pop=[];S.popInfo=false;save();render()}}
 function toggleInfo(){S.popInfo=!S.popInfo;save();render()}
 function infoLabel(m){return m.gu&&INFO.gu[m.gu]?"지역 정보":m.card&&INFO.card[m.card]?"쉬운 설명":""}
 function infoHTML(m){if(m.gu&&INFO.gu[m.gu]){const [z,sp,d]=INFO.gu[m.gu];return `<div class="info"><div class="kind">${m.gu} · ${z}권</div><h3>${sp}</h3><p>${d}</p></div>`}
@@ -1158,7 +1180,7 @@ function draw(){if(S.drawing)return;push(S.biz.length?"업무지구 다시 추�
   S.biz=[];S.drawing=true;save();render();
   const step=()=>{if(k-->0){flash=shuffle(NAMES).slice(0,3);drawMap();setTimeout(step,110)}else{flash=[];S.biz=fin;S.drawing=false;placeCards();save();render()}};step()}
 function start(){push("게임 시작");S.teams=Array.from({length:S.teamN},(_,i)=>({name:(S.names[i]||"").trim()||i+1+"조",color:COLORS[i],tax:0,bonus:0,skip:false}));
-  if(!Object.keys(S.cards).length&&S.trapN+S.bonusN)placeCards();S.owner={};S.locked={};S.adj={};S.turn=0;S.log=[];S.sel=null;S.used={};S.qcur=null;S.pop=[];
+  if(!Object.keys(S.cards).length&&S.trapN+S.bonusN)placeCards();S.owner={};S.locked={};S.adj={};S.popHist=[];S.turn=0;S.log=[];S.sel=null;S.used={};S.qcur=null;S.pop=[];
   log("게임 시작");S.phase="play";save();render()}
 
 function chooser(show){$("pick").classList.toggle("on",show)}
