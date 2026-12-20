@@ -40,6 +40,7 @@ main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:24px;
 @keyframes selpulse{0%,100%{stroke-opacity:1}50%{stroke-opacity:.3}}@keyframes selfill{0%,100%{opacity:.18}50%{opacity:.04}}
 .gu.flash{fill:var(--red)!important}
 .bzg{fill:none;stroke:#f2b705;stroke-width:22;stroke-linejoin:round;stroke-opacity:.35;pointer-events:none;filter:blur(6px);animation:bzglow 1.8s ease-in-out infinite}
+.reco{fill:#d9381e;fill-opacity:.1;stroke:#d9381e;stroke-width:4;stroke-dasharray:10 7;stroke-linejoin:round;pointer-events:none;animation:bzdash 1.2s linear infinite}
 .bzk{fill:none;stroke:#17171a;stroke-width:13;stroke-linejoin:round;pointer-events:none}.bzo{fill:none;stroke:#f2b705;stroke-width:10;stroke-linejoin:round;pointer-events:none}
 .bzi{fill:none;stroke:#fff;stroke-width:3;stroke-linejoin:round;pointer-events:none;stroke-dasharray:14 10;animation:bzdash 1.2s linear infinite}
 @keyframes bzglow{0%,100%{stroke-opacity:.55}50%{stroke-opacity:.15}}@keyframes bzdash{to{stroke-dashoffset:-24}}
@@ -221,6 +222,9 @@ body.screen .side{height:100%;min-height:0;overflow:hidden}
 
 .dcs{display:flex;flex-wrap:wrap;gap:6px}.dc{font-weight:800;font-size:clamp(15px,2.1vh,24px);border-radius:20px;padding:3px 10px}.dc.t{background:var(--red);color:#fff}.dc.b{background:#f2b705;color:#17171a}
 .fdl{margin:.6vh 0 0;font-size:clamp(14px,1.8vh,20px);color:var(--mute)}
+.c-rec{flex:0 0 auto;border-color:var(--red)!important}.recs{display:grid;grid-template-columns:1fr 1fr;gap:.5vh .8vw}.rec{display:flex;flex-wrap:wrap;column-gap:.5em;align-items:baseline;background:var(--paper);border-radius:10px;padding:.6vh .8vw}
+.rec .rk1{font:400 clamp(18px,2.6vh,32px) "Black Han Sans";color:var(--red)}.rec b{font:400 clamp(20px,2.9vh,36px) "Black Han Sans"}.rec em{font-style:normal;font-weight:700;font-size:clamp(12px,1.6vh,19px);color:var(--mute)}
+.recnone{margin:0;font-size:clamp(15px,2.1vh,25px);font-weight:600}
 .tchips{display:flex;flex-wrap:wrap;gap:8px}.tchips span{color:#fff;font:400 clamp(18px,2.6vh,30px) "Black Han Sans";border-radius:12px;padding:.6vh 1vw}
 @media(max-width:900px){body.screen{height:auto;overflow:auto}body.screen main{height:auto}}
 @media(prefers-reduced-motion:reduce){.gu,.bar b{transition:none}.tutov *,.winov *{animation-duration:.01s!important;animation-iteration-count:1!important;animation-delay:0s!important}.selo,.self{animation:none}}
@@ -482,7 +486,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 function fresh(){return{phase:"setup",teamN:4,names:[],biz:[],bizN:3,noAdj:true,prices:{A:30,B:20,C:10},trapN:4,bonusN:4,teams:[],owner:{},locked:{},cards:{},adj:{},turn:0,log:[],sel:null,used:{},qoff:{},qcur:null,pop:[],popN:0,drawing:false}}
 function load(raw){try{const s=JSON.parse(raw);if(!s||!s.phase)return null;s.locked=s.locked||{};s.used=s.used||{};s.qoff=s.qoff||{};s.pop=s.pop||[];s.popN=s.popN||0;if(s.trapN>4){s.trapN=4;s.bonusN=4}s.adj=s.adj||{};const mp={loan:"boyu",rate:"seize",freeze:"unify",rent:"unify",school:"unify",jongbu:"sink"};for(const g in s.cards)s.cards[g]=mp[s.cards[g]]||s.cards[g];if(s.deck)s.deck=s.deck.map(c=>mp[c]||c);if(s.revealed){const r={};for(const k in s.revealed)r[mp[k]||k]=s.revealed[k];s.revealed=r}return s}catch(e){return null}}
-const LSCR=1.55;let S=fresh(),H=[],RD=[],flash=[],newArm=0,MODE=null,host=false,lastPop=0,flashT=null,ping=0;
+const LSCR=1.55,LOFF={"마포구":[-18,8],"서대문구":[4,-6]};let S=fresh(),H=[],RD=[],flash=[],newArm=0,MODE=null,host=false,lastPop=0,flashT=null,ping=0;
 try{S=load(localStorage.getItem(KEY))||S}catch(e){}
 try{const u=JSON.parse(localStorage.getItem(KEY+"-undo"));if(u&&Array.isArray(u.H)&&u.H.every(x=>x&&x.s)){H=u.H;RD=u.RD||[]}}catch(e){}
 try{MODE=sessionStorage.getItem("ttang-mode")}catch(e){}
@@ -572,14 +576,15 @@ function drawMap(){
   for(const g of NAMES){const o=S.owner[g],lk=isLock(g),vis=host||o!=null||lk||S.phase==="end",t=vis?tier(g):null;
     const fill=lk?"#3a3a40":o!=null?S.teams[o].color:t?`var(--t${t})`:"var(--tH)";
     p+=`<path class="gu${S.sel===g?" sel":""}${flash.includes(g)?" flash":""}" data-g="${g}" d="${GEO[g].d}" style="fill:${fill}"><title>${g}</title></path>`;
-    const {cx,cy}=GEO[g],own=o!=null||lk||flash.includes(g);
-    l+=`<g class="lg" data-g="${g}" transform="translate(${cx} ${cy}) scale(${LS})"><text class="lbl${own?" own":""}" x="0" y="${t==="A"?-12:-3}">${t==="A"?`<tspan class="star" x="0">★</tspan><tspan x="0" dy="20">`:"<tspan>"}${g==="중구"?g:g.replace(/구$/,"")}</tspan><tspan class="p" x="0" dy="19">${lk?"압류":t?price(g)+"억":"?"}</tspan></text></g>`;
+    const [ox,oy0]=LOFF[g]||[0,0],cx=GEO[g].cx+ox,cy=GEO[g].cy+oy0,own=o!=null||lk||flash.includes(g);
+    l+=`<g class="lg" data-g="${g}" transform="translate(${cx} ${cy}) scale(${LS})"><text class="lbl${own?" own":""}" x="0" y="-3">${t==="A"?`<tspan class="star">★</tspan><tspan>`:"<tspan>"}${g==="중구"?g:g.replace(/구$/,"")}</tspan><tspan class="p" x="0" dy="19">${lk?"압류":t?price(g)+"억":"?"}</tspan></text></g>`;
     if(host&&S.cards[g]){const tr=CARDS[S.cards[g]].trap,oy=tier(g)==="A"?16:0;l+=`<g class="hid"><rect x="${cx-30}" y="${cy-58-oy}" width="60" height="28" rx="14" fill="${tr?"#d9381e":"#f2b705"}"/><text x="${cx}" y="${cy-38-oy}" fill="${tr?"#fff":"#17171a"}">${tr?"함정":"호재"}</text></g>`}}
   const so=S.sel&&GEO[S.sel]?`<path class="self" d="${GEO[S.sel].d}"/><path class="selo" d="${GEO[S.sel].d}"/><path class="seli" d="${GEO[S.sel].d}"/>`:"";
   // 산 업무지구는 금색 테두리로 강조
   const bz=NAMES.filter(g=>S.owner[g]!=null&&!isLock(g)&&S.biz.length&&tier(g)==="A").map(g=>`<path class="bzg" d="${GEO[g].d}"/><path class="bzk" d="${GEO[g].d}"/><path class="bzo" d="${GEO[g].d}"/><path class="bzi" d="${GEO[g].d}"/>`).join("");
-  sv.innerHTML=p+bz+so+l;
-  $("legend").innerHTML=host?`<span><i style="background:var(--tA)"></i>업무지구 ★</span><span><i style="background:var(--tB)"></i>인접</span><span><i style="background:var(--tC)"></i>외곽</span><span><i style="background:#3a3a40"></i>압류</span><span>함정·호재 배지는 이 화면에만 보여요</span>`:`<span><i style="background:var(--tH)"></i>아직 아무도 안 산 구 (가격 비공개)</span><span>색칠된 구 = 그 조가 산 집</span><span><i style="background:#3a3a40"></i>압류 (아무도 못 삼)</span><span><i style="background:#f2b705;outline:2px solid #17171a"></i>금색 테두리 = 팔린 업무지구</span>`}
+  const rc=!host&&!S.sel?recs().map(e=>`<path class="reco" d="${GEO[e.g].d}"/>`).join(""):"";
+  sv.innerHTML=p+rc+bz+so+l;
+  $("legend").innerHTML=host?`<span><i style="background:var(--tA)"></i>업무지구 ★</span><span><i style="background:var(--tB)"></i>인접</span><span><i style="background:var(--tC)"></i>외곽</span><span><i style="background:#3a3a40"></i>압류</span><span>함정·호재 배지는 이 화면에만 보여요</span>`:`<span><i style="background:var(--tH)"></i>아직 아무도 안 산 구 (가격 비공개)</span><span>색칠된 구 = 그 조가 산 집</span><span><i style="background:#3a3a40"></i>압류 (아무도 못 삼)</span><span><i style="background:#f2b705;outline:2px solid #17171a"></i>금색 테두리 = 팔린 업무지구</span><span><i style="background:#fbe1dc;outline:2px dashed #d9381e"></i>빨간 점선 = 추천 구</span>`}
 function deckHTML(forHost){const left={};for(const [g,c] of Object.entries(S.cards))left[c]=g;const rv=S.revealed||{};
   const deck=S.deck&&S.deck.length?S.deck:[...new Set([...Object.values(S.cards),...Object.keys(rv)])];
   const sort=a=>[...a.filter(c=>CARDS[c].trap),...a.filter(c=>!CARDS[c].trap)];
@@ -722,11 +727,22 @@ function deckMini(){const left={};for(const [g,c] of Object.entries(S.cards))lef
   const rem=deck.filter(c=>left[c]!=null),found=deck.filter(c=>left[c]==null&&rv[c]),n=tr=>rem.filter(c=>!!CARDS[c].trap===tr).length;
   const chip=c=>`<span class="dc ${CARDS[c].trap?"t":"b"}">${CARDS[c].name}</span>`;
   return `<div class="card c-deck"><h3>남은 카드 <small>함정 ${n(true)} · 호재 ${n(false)}</small></h3><div class="dcs">${rem.length?[...rem.filter(c=>CARDS[c].trap),...rem.filter(c=>!CARDS[c].trap)].map(chip).join(""):'<span class="note">남은 카드 없음</span>'}</div>${found.length?`<p class="fdl">발견: ${found.map(c=>{const v=typeof rv[c]==="string"?{g:rv[c]}:rv[c];return `${CARDS[c].name}(${esc(v.g)})`}).join(" · ")}</p>`:""}</div>`}
+// 추천 구: 관객이 볼 수 있는 정보(이미 팔려서 가격이 공개된 업무지구·20억 구)만으로 계산해요.
+// 숨겨진 업무지구 위치는 순위에 쓰지 않아요.
+function recs(){if(S.phase!=="play"||!S.biz.length)return [];D=dist();const src=NAMES.filter(x=>S.owner[x]!=null&&!isLock(x)&&(tier(x)==="A"||tier(x)==="B"));
+  const r={};for(const s of src)for(const n of ADJ[s]||[]){if(S.owner[n]!=null||isLock(n))continue;const e=r[n]||(r[n]={g:n,a:[],b:[]});(tier(s)==="A"?e.a:e.b).push(s)}
+  return Object.values(r).map(e=>({...e,sc:e.a.length*3+e.b.length})).sort((x,y)=>y.sc-x.sc||y.a.length-x.a.length||NAMES.indexOf(x.g)-NAMES.indexOf(y.g)).slice(0,4)}
+const sg=g=>g==="중구"?g:g.replace(/구$/,"");
+function recMini(){if(S.phase!=="play")return "";const r=recs();
+  if(!r.length)return `<div class="card c-rec"><h3>추천 구<small>비싼 구가 공개되면 그 옆 구를 추천해 드려요</small></h3><p class="recnone">아직 공개된 비싼 구가 없어요. 아무 구나 골라 도전해 보세요!</p></div>`;
+  return `<div class="card c-rec"><h3>추천 구<small>비싼 구 바로 옆이 비쌀 확률이 높아요</small></h3><div class="recs">${r.map((e,k)=>`<div class="rec"><span class="rk1">${k+1}</span><b>${e.g}</b><em>${e.a.length?`${e.a.map(sg).join("·")}(업무지구) 옆 · 20억 이상 확실`:`${e.b.map(sg).join("·")}(20억) 옆 · 비쌀 수도`}</em></div>`).join("")}</div></div>`}
 // 현황판이 잘리지 않을 때까지 글씨를 조금씩 줄여요
 function fitSide(){const sc=document.querySelector(".scr");if(!sc)return;let k=1;
   const over=()=>[...sc.querySelectorAll(":scope>.card,.strip>*")].some(e=>e.scrollHeight>e.clientHeight+1)||sc.scrollHeight>sc.clientHeight+1;
   const set=v=>{sc.style.zoom=v};set(1);
-  while(over()&&k>.6){k=Math.round((k-.03)*100)/100;set(k)}}
+  const fit=()=>{k=1;set(1);while(over()&&k>.6){k=Math.round((k-.03)*100)/100;set(k)}};fit();
+  // 추천 구가 있는데 공간이 모자라면 간단 규칙을 먼저 빼서 글씨 크기를 지켜요
+  const ru=sc.querySelector(".c-rules");if(k<.95&&ru&&sc.querySelector(".c-rec")){ru.style.display="none";fit()}}
 addEventListener("resize",()=>{if(MODE==="screen")fitSide()});
 function renderScreen(){
   if(S.phase==="setup"){const n=S.teamN;
@@ -740,7 +756,7 @@ function renderScreen(){
       selH=`<div class="card c-q"><div class="selhead"><h2>${g}</h2><p><b class="pr">?억</b> · 맞히면 공개</p></div>${quizHTML(q,false)}</div>`}}
   $("side").innerHTML=`<div class="scr"><div class="strip"><div class="sturn"><span>${S.phase==="end"?"게임 종료":"지금 차례"}</span><b>${S.phase==="end"?"최종 결과":`<i class="chip" style="background:${cur.color}"></i>${esc(cur.name)}`}</b></div>
    <div class="sleft"><span>게임 종료까지 남은 집</span><b>업무지구 <em>${ca}</em> · 인접 구 <em>${cb}</em></b></div></div>
-   ${selH||rulesMini()}${rankMini()}${deckMini()}</div>`}
+   ${selH||recMini()+rulesMini()}${rankMini()}${deckMini()}</div>`}
 function drawBanner(m){let b=$("drawBan");if(!b){b=document.createElement("div");b.id="drawBan";document.querySelector(".map").appendChild(b)}b.innerHTML=m||"";b.className=m?"on":""}
 function flashLoop(){if(!S.drawing){flashT=null;flash=NAMES.slice();$("map").classList.add("drawing");drawMap();drawBanner("추첨 완료!<small>업무지구는 비밀이에요</small>");
     setTimeout(()=>{flash=[];drawMap();$("map").classList.remove("drawing")},350);setTimeout(()=>drawBanner(""),3200);return}
